@@ -366,5 +366,5 @@ Deviations from the steps above:
 ## 7. Open questions for the maintainer
 - ~~Stay in Perl or move to Python?~~ Decided 2026-12-15: move to Python first (Phase 0).
 - Add the GitHub Actions CI in Phase 0 or later?
-- Publish expected-value-with-crits as the headline number, or keep base yield as the headline and show crits separately? (Current README: base yield first, crit table right after it.)
-- Which skill and boost profile counts as "max": with or without Mining Exploitation V (a rank 6 skill), boosters, and officer modules? (Current README: all skills V incl. Mining Exploitation, Survey Chipset II, no Imperial Electronics booster, no officer modules.)
+- ~~Publish expected-value-with-crits as the headline number?~~ Decided 2026-12-17: base yield stays the headline, the crit table follows right after it.
+- ~~Which skill and boost profile counts as "max"?~~ Decided 2026-12-17: all skills V (incl. Mining Exploitation), Mining Survey Chipset II fitted, no Electronics Booster, no officer modules.
