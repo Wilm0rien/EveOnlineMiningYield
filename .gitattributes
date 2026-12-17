@@ -1,0 +1,2 @@
+# Golden reference files are compared byte for byte: never convert line endings.
+tests/golden/* -text
