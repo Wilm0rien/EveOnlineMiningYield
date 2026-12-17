@@ -52,12 +52,62 @@ def laser_duration_factor(boost, skills):
     return 1 + g.LASER_OPTIMIZATION_DURATION / 100 * burst_strength(boost, skills)
 
 
+def efficiency_crit_factor(boost, skills):
+    """Crit-chance multiplier from the Mining Laser Efficiency charge.
+
+    Assumes the booster runs it in a second burst module next to Laser
+    Optimization, so boosters with a single burst (Outrider) give none.
+    Scales with burst strength like every Mining Foreman buff (Pyfa's model;
+    the in-game check is in the backlog, UPDATE_PLAN.md R3a).
+    """
+    if boost.burst_modules < 2:
+        return 1.0
+    return 1 + g.LASER_EFFICIENCY_CRIT_CHANCE / 100 * burst_strength(boost, skills)
+
+
+# --- critical successes ---------------------------------------------------------
+@dataclass(frozen=True)
+class CritSetup:
+    """Fitting choices that only affect critical successes (skills come from the profile)."""
+    chipset: bool = True   # Mining Survey Chipset II in a mid slot
+    booster: str = None    # Imperial Electronics Booster "I"/"II"/"III" or None
+
+    def chance_bonuses(self):
+        out = []
+        if self.chipset:
+            out.append(g.SURVEY_CHIPSET_II_CRIT_CHANCE)
+        if self.booster:
+            out.append(g.ELECTRONICS_BOOSTERS[self.booster])
+        return out
+
+    def yield_bonuses(self):
+        return [g.SURVEY_CHIPSET_II_CRIT_YIELD] if self.chipset else []
+
+
+DEFAULT_CRITS = CritSetup()
+
+
+def _crit(fit, boost, skills, crits):
+    chance = (fit.module.crit_chance
+              * g.SKILL_MINING_PRECISION.factor(skills)
+              * _product(crits.chance_bonuses(), skills)
+              * _product(fit.crit_chance_bonuses, skills)
+              * efficiency_crit_factor(boost, skills))
+    bonus = (fit.module.crit_bonus_yield
+             * g.SKILL_MINING_EXPLOITATION.factor(skills)
+             * _product(crits.yield_bonuses(), skills)
+             * _product(fit.crit_yield_bonuses, skills))
+    return min(chance, 1.0), bonus
+
+
 # --- ships --------------------------------------------------------------------
 @dataclass(frozen=True)
 class ModuleCycle:
     amount: float    # m3 per cycle
     duration: float  # seconds per cycle
     modules: int
+    crit_chance: float = 0.0       # per cycle
+    crit_bonus_yield: float = 0.0  # extra yield of a crit, as a fraction of the cycle's yield
 
     @property
     def per_module(self):
@@ -67,8 +117,17 @@ class ModuleCycle:
     def per_ship(self):
         return self.per_module * self.modules
 
+    @property
+    def crit_factor(self):
+        """Expected yield multiplier from critical successes (as Pyfa: 1 + chance x bonus)."""
+        return 1 + self.crit_chance * self.crit_bonus_yield
 
-def ore_cycle(ship, boost, skills=ALL_V, crystal=g.CRYSTAL_B_II):
+    @property
+    def per_ship_expected(self):
+        return self.per_ship * self.crit_factor
+
+
+def ore_cycle(ship, boost, skills=ALL_V, crystal=g.CRYSTAL_B_II, crits=DEFAULT_CRITS):
     fit = ship.ore
     if fit is None:
         return None
@@ -80,10 +139,10 @@ def ore_cycle(ship, boost, skills=ALL_V, crystal=g.CRYSTAL_B_II):
     duration = (fit.module.duration * crystal.duration_multiplier
                 * _product(fit.duration_bonuses, skills)
                 * laser_duration_factor(boost, skills))
-    return ModuleCycle(amount, duration, fit.modules)
+    return ModuleCycle(amount, duration, fit.modules, *_crit(fit, boost, skills, crits))
 
 
-def ice_cycle(ship, boost, skills=ALL_V):
+def ice_cycle(ship, boost, skills=ALL_V, crits=DEFAULT_CRITS):
     fit = ship.ice
     if fit is None:
         return None
@@ -94,7 +153,7 @@ def ice_cycle(ship, boost, skills=ALL_V):
                 * g.ICE_HARVESTER_UPGRADE_II.factor(skills) ** fit.upgrades
                 * g.YETI_IH1005.factor(skills)
                 * laser_duration_factor(boost, skills))
-    return ModuleCycle(fit.module.amount, duration, fit.modules)
+    return ModuleCycle(fit.module.amount, duration, fit.modules, *_crit(fit, boost, skills, crits))
 
 
 # --- drones -------------------------------------------------------------------

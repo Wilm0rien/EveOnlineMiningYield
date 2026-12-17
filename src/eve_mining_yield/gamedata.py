@@ -93,6 +93,13 @@ SURVEY_CHIPSET_II_CRIT_CHANCE = Bonus(20, attribute="miningCritChanceBonus", sou
 SURVEY_CHIPSET_II_CRIT_YIELD = Bonus(20, attribute="miningCritBonusYieldBonus", source="Mining Survey Chipset II")
 SURVEY_CHIPSET_II_RESIDUE = Bonus(-20, attribute="miningWasteProbabilityBonus", source="Mining Survey Chipset II")
 
+# Imperial Electronics Booster I/II/III: mining crit chance (side effects not modelled)
+ELECTRONICS_BOOSTERS = {
+    "I": Bonus(4, attribute="boosterMiningCriticalHitChanceBonus", source="Imperial Electronics Booster I"),
+    "II": Bonus(8, attribute="boosterMiningCriticalHitChanceBonus", source="Imperial Electronics Booster II"),
+    "III": Bonus(12, attribute="boosterMiningCriticalHitChanceBonus", source="Imperial Electronics Booster III"),
+}
+
 # --- skills ---------------------------------------------------------------------
 SKILL_MINING = Bonus(5, "Mining", "miningAmountBonus", "Mining")
 SKILL_ASTROGEOLOGY = Bonus(5, "Astrogeology", "miningAmountBonus", "Astrogeology")

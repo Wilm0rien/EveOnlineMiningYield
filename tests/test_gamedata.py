@@ -95,6 +95,10 @@ def _gamedata_bonuses():
         value = getattr(g, name)
         if isinstance(value, Bonus):
             yield name, value
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                if isinstance(item, Bonus):
+                    yield "%s[%s]" % (name, key), item
 
 
 def _ship_bonuses():

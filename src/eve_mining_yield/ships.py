@@ -21,6 +21,8 @@ class OreFit:
     upgrades: int                # Mining Laser Upgrade II
     yield_bonuses: tuple = ()    # ship bonuses to mining amount
     duration_bonuses: tuple = ()  # ship bonuses to cycle time
+    crit_chance_bonuses: tuple = ()
+    crit_yield_bonuses: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -30,6 +32,8 @@ class IceFit:
     upgrades: int                # Ice Harvester Upgrade II
     accelerator_rig: bool        # Medium Ice Harvester Accelerator I
     duration_bonuses: tuple = ()
+    crit_chance_bonuses: tuple = ()
+    crit_yield_bonuses: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -79,7 +83,8 @@ VENTURE_CI = Ship(
     "Venture CI", "Venture Consortium Issue", drone_bandwidth=10, drone_capacity=40,
     ore=OreFit(g.DEEP_CORE_MINER_II, 2, 1, yield_bonuses=(
         _b(5, MF, "miningFrigatesBonusOreMiningYield"),
-        _b(100, None, "miningAmountMultiplier"))),
+        _b(100, None, "miningAmountMultiplier")),
+        crit_chance_bonuses=(_b(50, None, "shipRoleBonusOREExecutiveIssueMiningCriticalHitChance"),)),
     ore_drones=DroneFit((T2, T2, T1)))
 
 ENDURANCE = Ship(
@@ -114,7 +119,8 @@ PIONEER_CI = Ship(
     "Pioneer CI", "Pioneer Consortium Issue", drone_bandwidth=20, drone_capacity=80,
     ore=OreFit(g.DEEP_CORE_MINER_II, 3, 2, yield_bonuses=(
         _b(10, MD, "shipBonusOreDestroyer1"),
-        _b(50, None, "shipMiningBonusYieldOreDestroyerRoleBonus"))),
+        _b(50, None, "shipMiningBonusYieldOreDestroyerRoleBonus")),
+        crit_chance_bonuses=(_b(50, None, "shipRoleBonusOREExecutiveIssueMiningCriticalHitChance"),)),
     ore_drones=DroneFit((T2, T2, T1)))
 
 # Outrider: 3 mining lasers next to its single command burst (5 high slots)
@@ -128,7 +134,10 @@ OUTRIDER = Ship(
 # critical successes, so its base ice yield has no ship bonus. No small ice rig exists.
 PERSEVERANCE = Ship(
     "Perseverance", "Perseverance", drone_bandwidth=20, drone_capacity=60,
-    ice=IceFit(g.ICE_MINING_LASER_II, 3, 2, False),
+    ice=IceFit(g.ICE_MINING_LASER_II, 3, 2, False,
+               crit_chance_bonuses=(_b(100, None, "shipRoleBonusPerseveranceIceMiningCriticalHitChance"),
+                                    _b(10, MD, "shipBonusOreDestroyer1")),
+               crit_yield_bonuses=(_b(5, MD, "shipBonusOreDestroyer2"),)),
     ore_drones=DroneFit((T2, T2, T1)))
 
 PROCURER = Ship(

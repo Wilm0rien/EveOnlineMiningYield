@@ -27,19 +27,25 @@ def _table(columns, rows):
     return "".join(out)
 
 
-def ship_table(mining_type, yield_type, skills=model.ALL_V, ships=SHIPS, boosts=BOOSTS):
+SHIP_YIELD_TYPES = ("in_game_value", "m3_per_second", "m3_per_second_with_crits")
+
+
+def ship_table(mining_type, yield_type, skills=model.ALL_V, crits=model.DEFAULT_CRITS,
+               ships=SHIPS, boosts=BOOSTS):
     cycle_fn = model.ore_cycle if mining_type == "ORE" else model.ice_cycle
     rows = []
     for ship in ships:
         cells = []
         for boost in boosts:
-            c = cycle_fn(ship, boost, skills)
+            c = cycle_fn(ship, boost, skills, crits=crits)
             if c is None:
                 cells.append(BLANK)
             elif yield_type == "in_game_value":
                 cells.append(_num(c.per_module))
-            else:
+            elif yield_type == "m3_per_second":
                 cells.append(_num(c.per_ship))
+            else:
+                cells.append(_num(c.per_ship_expected))
         rows.append((ship.name, cells))
     return _table([b.name for b in boosts], rows)
 
@@ -66,11 +72,11 @@ def drone_table(mining_type, yield_type, skills=model.ALL_V, ships=SHIPS):
     return _table(list(drones), rows)
 
 
-def render_all(skills=model.ALL_V):
+def render_all(skills=model.ALL_V, crits=model.DEFAULT_CRITS):
     parts = []
     for mining_type in ("ORE", "ICE"):
-        for yield_type in ("in_game_value", "m3_per_second"):
-            parts += ["\n%s %s\n" % (mining_type, yield_type), ship_table(mining_type, yield_type, skills)]
+        for yield_type in SHIP_YIELD_TYPES:
+            parts += ["\n%s %s\n" % (mining_type, yield_type), ship_table(mining_type, yield_type, skills, crits)]
         for yield_type in ("in_game_value", "m3_per_second"):
             parts += ["\n%s DRONE %s\n" % (mining_type, yield_type), drone_table(mining_type, yield_type, skills)]
     return "".join(parts)

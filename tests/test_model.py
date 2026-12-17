@@ -70,3 +70,56 @@ def test_pluto_drones_need_a_rorqual():
     pluto = g.ORE_DRONES["Pluto Mining Drone"]
     assert model.drone_count(s.ORCA, pluto) == 0
     assert model.drone_count(s.RORQUAL, pluto) == 5
+
+
+# --- Catalyst critical successes -----------------------------------------------------
+def test_crit_expected_value_unboosted_hulk():
+    c = model.ore_cycle(s.HULK, s.BOOSTS[0])
+    # 1 % base x Mining Precision V (1.5) x Survey Chipset II (1.2)
+    assert c.crit_chance == pytest.approx(0.018)
+    # +200 % base x Mining Exploitation V (1.25) x Survey Chipset II (1.2)
+    assert c.crit_bonus_yield == pytest.approx(3.0)
+    assert c.crit_factor == pytest.approx(1.054)
+    assert c.per_ship_expected == pytest.approx(c.per_ship * 1.054)
+
+
+def test_crit_disabled_without_chipset_and_skills():
+    skills = Skills({g.SKILL_MINING_PRECISION.skill: 0, g.SKILL_MINING_EXPLOITATION.skill: 0})
+    c = model.ore_cycle(s.HULK, s.BOOSTS[0], skills, crits=model.CritSetup(chipset=False))
+    assert c.crit_chance == pytest.approx(0.01)
+    assert c.crit_bonus_yield == pytest.approx(2.0)
+
+
+def test_electronics_booster_adds_crit_chance():
+    plain = model.ore_cycle(s.HULK, s.BOOSTS[0])
+    boosted = model.ore_cycle(s.HULK, s.BOOSTS[0], crits=model.CritSetup(booster="III"))
+    assert boosted.crit_chance == pytest.approx(plain.crit_chance * 1.12)
+
+
+def test_efficiency_charge_needs_a_second_burst():
+    # the Outrider fits a single burst (Laser Optimization), so no crit buff
+    assert model.efficiency_crit_factor(_boost("Outrider Boost"), model.ALL_V) == 1
+    porpoise = _boost("Porpoise Boost")
+    strength = model.burst_strength(porpoise, model.ALL_V)
+    assert model.efficiency_crit_factor(porpoise, model.ALL_V) == pytest.approx(1 + 0.5 * strength)
+
+
+def test_consortium_issue_crit_bonus_is_ore_only():
+    base = model.ore_cycle(s.VENTURE, s.BOOSTS[0])
+    ci = model.ore_cycle(s.VENTURE_CI, s.BOOSTS[0])
+    assert ci.crit_chance == pytest.approx(base.crit_chance * 1.5)
+    assert s.PIONEER_CI.ice is None or model.ice_cycle(s.PIONEER_CI, s.BOOSTS[0]).crit_chance == \
+        pytest.approx(model.ice_cycle(s.PIONEER, s.BOOSTS[0]).crit_chance)
+
+
+def test_perseverance_ice_crit_bonuses():
+    c = model.ice_cycle(s.PERSEVERANCE, s.BOOSTS[0])
+    # role +100 %, Mining Destroyer V +50 %, Precision V, chipset
+    assert c.crit_chance == pytest.approx(0.01 * 2 * 1.5 * 1.5 * 1.2)
+    # Mining Destroyer V +25 % crit yield on top of Exploitation V and chipset
+    assert c.crit_bonus_yield == pytest.approx(2 * 1.25 * 1.25 * 1.2)
+
+
+def test_drones_do_not_crit():
+    c = model.ore_drone_cycle(s.HULK, next(iter(g.ORE_DRONES.values())))
+    assert not hasattr(c, "crit_factor")
