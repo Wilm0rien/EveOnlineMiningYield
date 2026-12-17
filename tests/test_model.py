@@ -49,3 +49,24 @@ def test_drone_counts_follow_bandwidth_and_bay():
     assert model.drone_count(s.RORQUAL, g.ICE_DRONES["Ice Harvesting Drone II"]) == 2
     assert model.drone_count(s.RORQUAL, g.ORE_DRONES["Excavator Mining Drone"]) == 5
     assert model.drone_count(s.ORCA, g.ORE_DRONES["Excavator Mining Drone"]) == 0
+
+
+def _boost(name):
+    return next(b for b in s.BOOSTS if b.name == name)
+
+
+def test_outrider_boost_equals_porpoise_boost():
+    # both: +2 %/level Mining Foreman strength (Command Destroyers / Industrial Command Ships)
+    assert model.burst_strength(_boost("Outrider Boost"), model.ALL_V) == \
+        model.burst_strength(_boost("Porpoise Boost"), model.ALL_V)
+
+
+def test_odysseus_boost_is_unbonused():
+    # T2 burst 1.25 x mindlink 1.25 x Mining Director V 1.5
+    assert model.burst_strength(_boost("Odysseus Boost"), model.ALL_V) == pytest.approx(2.34375)
+
+
+def test_pluto_drones_need_a_rorqual():
+    pluto = g.ORE_DRONES["Pluto Mining Drone"]
+    assert model.drone_count(s.ORCA, pluto) == 0
+    assert model.drone_count(s.RORQUAL, pluto) == 5

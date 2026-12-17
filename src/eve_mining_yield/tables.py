@@ -18,12 +18,12 @@ def _num(value):
 
 def _table(columns, rows):
     """rows: [(ship name, [cell strings])]; rows without any value are left out."""
+    rows = [(name, cells) for name, cells in rows if not all(c == BLANK for c in cells)]
+    width = max(12, *(len(name) for name, _ in rows)) if rows else 12
     out = ["|Ship" + "".join("|%s" % c for c in columns) + "|\n",
            "|:-" * (len(columns) + 1) + "|\n"]
     for name, cells in rows:
-        if all(c == BLANK for c in cells):
-            continue
-        out.append("|%12.12s" % name + "".join("|%s" % c for c in cells) + "|\n")
+        out.append("|%*s" % (width, name) + "".join("|%s" % c for c in cells) + "|\n")
     return "".join(out)
 
 

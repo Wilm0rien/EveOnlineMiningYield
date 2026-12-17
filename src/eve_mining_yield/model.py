@@ -40,7 +40,8 @@ def burst_strength(boost, skills):
     if boost.hull is None:
         return 0.0
     s = g.BURST_T2_VALUE * g.MINDLINK_BONUS.factor(skills) * g.SKILL_MINING_DIRECTOR.factor(skills)
-    s *= boost.ship_bonus.factor(skills)
+    if boost.ship_bonus is not None:  # e.g. Odysseus: can run bursts, but no Mining Foreman bonus
+        s *= boost.ship_bonus.factor(skills)
     if boost.core is not None:
         s *= 1 + boost.core.burst_strength / 100
     return s
@@ -98,7 +99,7 @@ def ice_cycle(ship, boost, skills=ALL_V):
 
 # --- drones -------------------------------------------------------------------
 def drone_count(ship, drone):
-    if drone.volume > 1000 and not ship.excavators:  # 'Excavator'-class drones need a Rorqual
+    if drone.volume > 1000 and not ship.excavators:  # 'Excavator'/'Pluto' drones need a Rorqual
         return 0
     if drone.bandwidth > ship.drone_bandwidth or drone.volume > ship.drone_capacity:
         return 0

@@ -75,6 +75,13 @@ VENTURE = Ship(
         _b(100, None, "miningAmountMultiplier"))),
     ore_drones=DroneFit((T2, T2, T1)))
 
+VENTURE_CI = Ship(
+    "Venture CI", "Venture Consortium Issue", drone_bandwidth=10, drone_capacity=40,
+    ore=OreFit(g.DEEP_CORE_MINER_II, 2, 1, yield_bonuses=(
+        _b(5, MF, "miningFrigatesBonusOreMiningYield"),
+        _b(100, None, "miningAmountMultiplier"))),
+    ore_drones=DroneFit((T2, T2, T1)))
+
 ENDURANCE = Ship(
     "Endurance", "Endurance", drone_bandwidth=15, drone_capacity=30,
     ore=OreFit(g.DEEP_CORE_MINER_II, 1, 3, yield_bonuses=(
@@ -93,6 +100,36 @@ PROSPECT = Ship(
         _b(5, EF, "expeditionFrigateBonusOreMiningYield"),
         _b(100, None, "shipRoleBonusOreMiningYield"))),
     ice=IceFit(g.ICE_MINING_LASER_II, 2, 4, False))
+
+MD = "Mining Destroyer"
+
+PIONEER = Ship(
+    "Pioneer", "Pioneer", drone_bandwidth=20, drone_capacity=40,
+    ore=OreFit(g.DEEP_CORE_MINER_II, 3, 2, yield_bonuses=(
+        _b(10, MD, "shipBonusOreDestroyer1"),
+        _b(50, None, "shipMiningBonusYieldOreDestroyerRoleBonus"))),
+    ore_drones=DroneFit((T2, T2, T1)))
+
+PIONEER_CI = Ship(
+    "Pioneer CI", "Pioneer Consortium Issue", drone_bandwidth=20, drone_capacity=80,
+    ore=OreFit(g.DEEP_CORE_MINER_II, 3, 2, yield_bonuses=(
+        _b(10, MD, "shipBonusOreDestroyer1"),
+        _b(50, None, "shipMiningBonusYieldOreDestroyerRoleBonus"))),
+    ore_drones=DroneFit((T2, T2, T1)))
+
+# Outrider: 3 mining lasers next to its single command burst (5 high slots)
+OUTRIDER = Ship(
+    "Outrider", "Outrider", drone_bandwidth=25, drone_capacity=100,
+    ore=OreFit(g.DEEP_CORE_MINER_II, 3, 3, yield_bonuses=(
+        _b(15, MD, "shipBonusOreDestroyer1"),)),
+    ore_drones=DroneFit((T2, T2)))
+
+# Perseverance: ice mining destroyer (Ice Mining Laser II); its bonuses are all on
+# critical successes, so its base ice yield has no ship bonus. No small ice rig exists.
+PERSEVERANCE = Ship(
+    "Perseverance", "Perseverance", drone_bandwidth=20, drone_capacity=60,
+    ice=IceFit(g.ICE_MINING_LASER_II, 3, 2, False),
+    ore_drones=DroneFit((T2, T2, T1)))
 
 PROCURER = Ship(
     "Procurer", "Procurer", drone_bandwidth=50, drone_capacity=100,
@@ -160,6 +197,10 @@ _PORPOISE_DRONES = dict(
     ore_drones=DroneFit((T2, T2, T1), (_b(10, ICS, "industrialCommandBonusDroneOreMiningYield", "Porpoise"),)),
     ice_drones=DroneFit((T2, T2, T1), (_b(-5, ICS, "industrialCommandBonusDroneIceHarvestingCycleTime", "Porpoise"),)))
 PORPOISE = Ship("Porpoise", "Porpoise", drone_bandwidth=50, drone_capacity=125, **_PORPOISE_DRONES)
+PORPOISE_ICT1 = Ship("Porpoise ICT1", "Porpoise", drone_bandwidth=50, drone_capacity=125,
+                     core=g.MEDIUM_CORE_I, **_PORPOISE_DRONES)
+PORPOISE_ICT2 = Ship("Porpoise ICT2", "Porpoise", drone_bandwidth=50, drone_capacity=125,
+                     core=g.MEDIUM_CORE_II, **_PORPOISE_DRONES)
 
 _ORCA_DRONES = dict(
     ore_drones=DroneFit((T2, T2, T1), (_b(15, ICS, "industrialCommandBonusDroneOreMiningYield", "Orca"),)),
@@ -178,17 +219,24 @@ RORQUAL_ICT1 = Ship("Rorqual ICT1", "Rorqual", drone_bandwidth=125, drone_capaci
 RORQUAL_ICT2 = Ship("Rorqual ICT2", "Rorqual", drone_bandwidth=125, drone_capacity=8800,
                     core=g.CAPITAL_CORE_II, **_RORQUAL_DRONES)
 
-SHIPS = [VENTURE, ENDURANCE, PROSPECT, PROCURER, RETRIEVER, COVETOR, SKIFF, MACKINAW, HULK,
-         PORPOISE, ORCA, ORCA_ICT1, ORCA_ICT2, RORQUAL, RORQUAL_ICT1, RORQUAL_ICT2]
+SHIPS = [VENTURE, VENTURE_CI, ENDURANCE, PROSPECT, PIONEER, PIONEER_CI, OUTRIDER, PERSEVERANCE,
+         PROCURER, RETRIEVER, COVETOR, SKIFF, MACKINAW, HULK,
+         PORPOISE, PORPOISE_ICT1, PORPOISE_ICT2, ORCA, ORCA_ICT1, ORCA_ICT2,
+         RORQUAL, RORQUAL_ICT1, RORQUAL_ICT2]
 
 # --- boosting ships (columns) -----------------------------------------------------
+_OUTRIDER_BURST = _b(2, "Command Destroyers", "eliteBonusCommandDestroyer1", "Outrider")
 _PORPOISE_BURST = _b(2, ICS, "shipBonusICS2", "Porpoise")
 _ORCA_BURST = _b(3, ICS, "shipBonusICS2", "Orca")
 _RORQUAL_BURST = _b(5, CIS, "shipBonusORECapital2", "Rorqual")
 
 BOOSTS = [
     BoostSource("no Boost"),
+    BoostSource("Outrider Boost", "Outrider", _OUTRIDER_BURST, None, 1),
+    BoostSource("Odysseus Boost", "Odysseus", None, None, 2),
     BoostSource("Porpoise Boost", "Porpoise", _PORPOISE_BURST, None, 2),
+    BoostSource("Porpoise ICT1 Boost", "Porpoise", _PORPOISE_BURST, g.MEDIUM_CORE_I, 2),
+    BoostSource("Porpoise ICT2 Boost", "Porpoise", _PORPOISE_BURST, g.MEDIUM_CORE_II, 2),
     BoostSource("Orca Boost", "Orca", _ORCA_BURST, None, 3),
     BoostSource("Orca ICT1 Boost", "Orca", _ORCA_BURST, g.LARGE_CORE_I, 3),
     BoostSource("Orca ICT2 Boost", "Orca", _ORCA_BURST, g.LARGE_CORE_II, 3),

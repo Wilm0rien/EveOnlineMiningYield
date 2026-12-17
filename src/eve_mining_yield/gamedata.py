@@ -138,11 +138,13 @@ ORE_DRONES = {
     "Augmented Mining Drone": Drone("'Augmented' Mining Drone", 37, 60, 5, 5, True, 40),
     "Harvester Mining Drone": Drone("Harvester Mining Drone", 42, 60, 10, 10, False, 34),
     "Excavator Mining Drone": Drone("'Excavator' Mining Drone", 80, 60, 25, 1100, True, 60),
+    "Pluto Mining Drone": Drone("'Pluto' Mining Drone", 64, 60, 25, 1100, True, 30),
 }
 ICE_DRONES = {
     "Ice Harvesting Drone I": Drone("Ice Harvesting Drone I", 1000, 360, 50, 50, False, 0),
     "Ice Harvesting Drone II": Drone("Ice Harvesting Drone II", 1000, 300, 50, 50, True, 34),
     "Augmented Ice Harvesting Drone": Drone("'Augmented' Ice Harvesting Drone", 1000, 280, 50, 50, True, 40),
     "Excavator Ice Harvesting Drone": Drone("'Excavator' Ice Harvesting Drone", 1000, 310, 25, 1100, True, 60),
+    "Pluto Ice Harvesting Drone": Drone("'Pluto' Ice Harvesting Drone", 1000, 387.5, 25, 1100, True, 30),
 }
 MAX_ACTIVE_DRONES = 5
