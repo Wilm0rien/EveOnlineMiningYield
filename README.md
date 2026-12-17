@@ -17,9 +17,11 @@ This page excludes Mercoxit and gas.
 * **Ships and boosters added since 19.11:** Venture Consortium Issue, Pioneer, Pioneer Consortium Issue, Outrider, Perseverance (ice), the Porpoise with its industrial cores, the Odysseus as booster and the Pluto drones of the Rorqual.
 * The Porpoise drone bonuses follow the current game data (+10 % ore drone yield and -5 % ice drone cycle time per Industrial Command Ships level).
 
-# Assumptions
+# Assumed static values
 
-* **Skills:** all skills at level V. Other skill profiles: `python -m eve_mining_yield tables --skills profile.json`.
+The intention is to compare how much ore you get with each ship, so skills and fits per ship are always fixed as described below:
+
+* **Skills:** all skills at level V.
 * **Fits:** maximum yield fits with Mining Laser Upgrade II or Ice Harvester Upgrade II in the low slots, a Highwall Mining MX-1005 or Yeti Harvesting IH-1005 implant, Medium Ice Harvester Accelerator I rigs on barges and exhumers for ice, and the drone rigs listed in the drone tables. Mining frigates and destroyers use Modulated Deep Core Miner II, barges and exhumers Modulated Strip Miner II, always with Simple Asteroid Mining Crystal Type B II. The exact fits are in [ships.py](src/eve_mining_yield/ships.py).
 * **Boosts:** Mining Foreman Burst II with a Mining Foreman Mindlink and Mining Director V, plus the boosting ship's bonus and industrial core. The first burst runs the Mining Laser Optimization charge (cycle time), the second the Mining Laser Efficiency charge (crit chance and residue). The Outrider fits only one burst; the Odysseus can run bursts but has no Mining Foreman bonus.
 * **Burst strength** multiplies all values of a charge, as in Pyfa. This is not yet confirmed in game for the crit and residue values of the Mining Laser Efficiency charge.
