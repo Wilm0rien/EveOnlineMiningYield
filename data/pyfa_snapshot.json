@@ -2670,6 +2670,41 @@
     "online"
    ]
   },
+  "ORE Strip Miner": {
+   "category": "mining_modules",
+   "typeID": 28754,
+   "groupID": 464,
+   "published": 1,
+   "volume": 5.0,
+   "attributes": {
+    "capacitorNeed": 23.0,
+    "hp": 40.0,
+    "power": 10.0,
+    "cpu": 50.0,
+    "maxRange": 18750.0,
+    "duration": 45000.0,
+    "miningAmount": 200.0,
+    "requiredSkill1": 3386.0,
+    "requiredSkill2": 3410.0,
+    "requiredSkill1Level": 4.0,
+    "requiredSkill2Level": 1.0,
+    "techLevel": 1.0,
+    "metaLevelOld": 6.0,
+    "canFitShipGroup01": 463.0,
+    "canFitShipGroup02": 543.0,
+    "metaGroupID": 4.0,
+    "typeColorScheme": 11346.0,
+    "miningWastedVolumeMultiplier": 0.0,
+    "miningWasteProbability": 0.0,
+    "miningCritChance": 0.01,
+    "miningCritBonusYield": 2.0
+   },
+   "effects": [
+    "hiPower",
+    "miningLaser",
+    "online"
+   ]
+  },
   "Modulated Strip Miner II": {
    "category": "mining_modules",
    "typeID": 17912,
@@ -2871,6 +2906,76 @@
     "specializationCrystalMiningWastedVolumeMultiplierBonus": 28.0,
     "specializationCrystalMiningWasteProbabilityBonus": 59.0,
     "specializationAsteroidDurationMultiplier": 1.0
+   },
+   "effects": [
+    "ammoInfluenceCapNeed",
+    "miningCrystalsMiningAtributesAdjustments",
+    "specializationAsteroidDurationMultiplierEffect"
+   ]
+  },
+  "Ubiquitous Moon Mining Crystal Type A II": {
+   "category": "crystals",
+   "typeID": 46356,
+   "groupID": 482,
+   "published": 1,
+   "volume": 10.0,
+   "attributes": {
+    "damage": 0.0,
+    "hp": 1.0,
+    "mainColor": 5215864.0,
+    "chargeSize": 1.0,
+    "launcherGroup": 483.0,
+    "requiredSkill1": 46152.0,
+    "requiredSkill2": 3386.0,
+    "requiredSkill1Level": 4.0,
+    "requiredSkill2Level": 1.0,
+    "capNeedBonus": 0.0,
+    "techLevel": 2.0,
+    "metaLevelOld": 5.0,
+    "specializationAsteroidYieldMultiplier": 1.8,
+    "crystalVolatilityChance": 0.03,
+    "crystalVolatilityDamage": 0.05,
+    "unfitCapCost": 55.0,
+    "crystalsGetDamaged": 1.0,
+    "specializationAsteroidTypeList": 259.0,
+    "specializationCrystalMiningWastedVolumeMultiplierBonus": 0.0,
+    "specializationCrystalMiningWasteProbabilityBonus": 3.6,
+    "specializationAsteroidDurationMultiplier": 1.0
+   },
+   "effects": [
+    "ammoInfluenceCapNeed",
+    "miningCrystalsMiningAtributesAdjustments",
+    "specializationAsteroidDurationMultiplierEffect"
+   ]
+  },
+  "Ubiquitous Moon Mining Crystal Type B II": {
+   "category": "crystals",
+   "typeID": 61199,
+   "groupID": 482,
+   "published": 1,
+   "volume": 10.0,
+   "attributes": {
+    "damage": 0.0,
+    "hp": 1.0,
+    "mainColor": 5215864.0,
+    "chargeSize": 1.0,
+    "launcherGroup": 483.0,
+    "requiredSkill1": 46152.0,
+    "requiredSkill2": 3386.0,
+    "requiredSkill1Level": 4.0,
+    "requiredSkill2Level": 1.0,
+    "capNeedBonus": 20.0,
+    "techLevel": 2.0,
+    "metaLevelOld": 5.0,
+    "specializationAsteroidYieldMultiplier": 1.8,
+    "crystalVolatilityChance": 0.05,
+    "crystalVolatilityDamage": 0.05,
+    "unfitCapCost": 55.0,
+    "crystalsGetDamaged": 1.0,
+    "specializationAsteroidTypeList": 259.0,
+    "specializationCrystalMiningWastedVolumeMultiplierBonus": 0.0,
+    "specializationCrystalMiningWasteProbabilityBonus": 30.0,
+    "specializationAsteroidDurationMultiplier": 0.8
    },
    "effects": [
     "ammoInfluenceCapNeed",

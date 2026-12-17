@@ -40,7 +40,8 @@ def test_snapshot_metadata():
 
 
 # --- items --------------------------------------------------------------------
-MODULES = [g.STRIP_MINER_II, g.DEEP_CORE_MINER_II, g.STRIP_MINER_I, g.ICE_HARVESTER_II, g.ICE_MINING_LASER_II]
+MODULES = [g.STRIP_MINER_II, g.DEEP_CORE_MINER_II, g.STRIP_MINER_I, g.ORE_STRIP_MINER, g.ICE_HARVESTER_II,
+           g.ICE_MINING_LASER_II]
 
 
 @pytest.mark.parametrize("module", MODULES, ids=lambda m: m.source)
@@ -59,6 +60,25 @@ def test_crystal(crystal):
     assert crystal.yield_multiplier == a["specializationAsteroidYieldMultiplier"]
     assert crystal.duration_multiplier == a["specializationAsteroidDurationMultiplier"]
     assert crystal.residue_bonus == a["specializationCrystalMiningWasteProbabilityBonus"]
+
+
+def test_ore_strip_miner_takes_ship_bonuses_but_no_crystals():
+    # same required skill as Strip Miner I (Mining), so every 'requiresSkill("Mining")' bonus applies
+    ore, t1 = TYPES["ORE Strip Miner"]["attributes"], TYPES["Strip Miner I"]["attributes"]
+    assert ore["requiredSkill1"] == t1["requiredSkill1"]
+    assert "chargeGroup1" not in ore and "chargeGroup1" not in t1
+    assert ore["miningWastedVolumeMultiplier"] == 0
+
+
+@pytest.mark.parametrize("letter", "AB")
+def test_moon_crystals_equal_asteroid_crystals(letter):
+    # the residue comparison applies to moon ore as well
+    keys = ("specializationAsteroidYieldMultiplier", "specializationAsteroidDurationMultiplier",
+            "specializationCrystalMiningWasteProbabilityBonus",
+            "specializationCrystalMiningWastedVolumeMultiplierBonus")
+    moon = TYPES["Ubiquitous Moon Mining Crystal Type %s II" % letter]["attributes"]
+    asteroid = TYPES["Simple Asteroid Mining Crystal Type %s II" % letter]["attributes"]
+    assert {k: moon[k] for k in keys} == {k: asteroid[k] for k in keys}
 
 
 @pytest.mark.parametrize("drone", [*g.ORE_DRONES.values(), *g.ICE_DRONES.values()], ids=lambda d: d.source)

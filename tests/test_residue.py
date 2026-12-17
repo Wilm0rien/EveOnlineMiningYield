@@ -39,7 +39,15 @@ def test_setups_are_the_19_11_values_split_by_catalyst(setups):
     assert a.cycle_time == pytest.approx(50.04 / 4, abs=0.01)
     assert b.cycle_time == pytest.approx(40.03 / 4, abs=0.01)
     assert s.amount == pytest.approx(1905.77 / 4, abs=0.02)
-    assert a.lasers == b.lasers == s.lasers == 6
+    assert all(x.lasers == 6 for x in setups.values())
+
+
+def test_ore_strip_miner_setup(setups):
+    ore, t1 = setups["ORE Strip Miner"], setups["Strip Miner I"]
+    assert ore.amount == pytest.approx(t1.amount * 200 / 150)  # same bonuses, 200 vs 150 m3 base
+    assert ore.cycle_time == t1.cycle_time
+    assert ore.residue_chance == 0
+    assert ore.crit_chance == t1.crit_chance
 
 
 def test_residue_chance_with_chipset_and_burst(setups):
@@ -49,6 +57,7 @@ def test_residue_chance_with_chipset_and_burst(setups):
     assert setups["Crystal Type A II"].residue_chance == pytest.approx((0.34 + 0.036) * burst * chipset)
     assert setups["Crystal Type B II"].residue_chance == pytest.approx((0.34 + 0.30) * burst * chipset)
     assert setups["Strip Miner I"].residue_chance == 0
+    assert setups["ORE Strip Miner"].residue_chance == 0
 
 
 def test_no_chipset_and_no_boost_leave_the_base_residue():
@@ -65,13 +74,18 @@ def test_stacking_penalty():
     assert model.stacking_penalized([1.1, 0.9]) == pytest.approx(1.1 * 0.9)
 
 
-def test_residue_free_run_is_deterministic_and_matches_19_11(setups, runs):
-    s = setups["Strip Miner I"]
-    first = runs["Strip Miner I"][0]
-    for r in runs["Strip Miner I"]:
+@pytest.mark.parametrize("name", ("Strip Miner I", "ORE Strip Miner"))
+def test_residue_free_runs_are_deterministic(setups, runs, name):
+    s = setups[name]
+    first = runs[name][0]
+    for r in runs[name]:
         assert r.mined == pytest.approx(residue.M3_IN_ANOM)
         assert r.last_time == first.last_time
     assert first.cycles == -(-residue.M3_IN_ANOM // (s.amount * s.lasers))
+
+
+def test_strip_miner_i_matches_19_11(runs):
+    first = runs["Strip Miner I"][0]
     # same yield per second as 19.11, so the cluster is empty at the same time (one 19.11 cycle tolerance)
     assert abs(first.last_time - PERL_19_11["strip_miner_I"]["last_time"]) <= 50.04
 
@@ -86,7 +100,7 @@ def test_residue_runs_match_expectation(setups, runs, name):
     assert abs(statistics.mean(mined) - expected) < 4 * sem + 0.002 * expected
 
 
-@pytest.mark.parametrize("name", ("Strip Miner I", "Crystal Type A II", "Crystal Type B II"))
+@pytest.mark.parametrize("name", ("Strip Miner I", "ORE Strip Miner", "Crystal Type A II", "Crystal Type B II"))
 def test_crits_add_ore_without_depleting(setups, runs, name):
     s = setups[name]
     ratio = [r.crit_ore / r.mined for r in runs[name]]
@@ -102,7 +116,9 @@ def test_crits_add_ore_without_depleting(setups, runs, name):
 def test_crystal_ranking(runs):
     mean_time = {n: statistics.mean(r.last_time for r in rs) for n, rs in runs.items()}
     mean_hold = {n: statistics.mean(r.hold for r in rs) for n, rs in runs.items()}
-    assert mean_time["Crystal Type B II"] < mean_time["Crystal Type A II"] < mean_time["Strip Miner I"]
+    assert (mean_time["Crystal Type B II"] < mean_time["Crystal Type A II"] < mean_time["ORE Strip Miner"]
+            < mean_time["Strip Miner I"])
+    assert mean_hold["Crystal Type A II"] < mean_hold["ORE Strip Miner"]
     assert mean_hold["Crystal Type B II"] < mean_hold["Crystal Type A II"] < mean_hold["Strip Miner I"]
 
 

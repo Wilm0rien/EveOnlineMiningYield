@@ -68,11 +68,18 @@ The residue probability affects:
 
 This example scenario consists of three Hulks (Survey Chipset II fitted) with Rorqual ICT2 boost mining a Colossal Asteroid Cluster filled with 3.6M m3 (Bistot and Arkonor, volume as in the 19.11 example). In order to compare the crystal types the Rorqual drones are not used in this example. Residue and crits are random; the numbers below are the run with seed 1 (`python -m eve_mining_yield residue`).
 
+The four setups per strip miner slot:
+* **Strip Miner I** and **ORE Strip Miner** (faction) take no crystals and have no residue. The ORE Strip Miner mines 200 m3 per base cycle instead of 150 m3.
+* **Modulated Strip Miner II** with Simple Asteroid Mining Crystal **Type A II** (x1.8 yield, +3.6 residue points) or **Type B II** (x1.8 yield, x0.8 cycle time, +30 residue points).
+
+The moon mining crystals (Type A II / Type B II) have the same values as the asteroid crystals, so the comparison also applies to moon ore; only the volume of the site differs.
+
 <!-- BEGIN GENERATED residue-report -->
 
 |Setup|Residue Probability|Crit Chance|Cluster Depleted|Ore Mined|incl. Crits|
 |:-|:-|:-|:-|:-|:-|
 |Strip Miner I|0.0 %|5.5 %|262 min|3.600M m3|4.212M m3|
+|ORE Strip Miner|0.0 %|5.5 %|197 min|3.600M m3|4.153M m3|
 |Crystal Type A II|12.0 %|5.5 %|162 min|3.207M m3|3.779M m3|
 |Crystal Type B II|20.3 %|5.5 %|120 min|2.971M m3|3.424M m3|
 
@@ -81,6 +88,11 @@ Choosing _Crystal Type A II_ over Crystal Type B II results in:
 2. Additional ore gathered after completing the mining operation: 0.355M m3 (9.39%)
 3. Ore that would have been gathered in the same time (41 min) with Crystal Type B II in another cluster: 1.207M m3 (35.25%)
 
+Choosing _ORE Strip Miner_ over Crystal Type B II results in:
+1. Additional time needed to deplete the ore site: 76 min (38.88%)
+2. Additional ore gathered after completing the mining operation: 0.728M m3 (17.54%)
+3. Ore that would have been gathered in the same time (76 min) with Crystal Type B II in another cluster: 2.202M m3 (64.31%)
+
 Choosing _Strip Miner I_ over Crystal Type B II results in:
 1. Additional time needed to deplete the ore site: 142 min (54.16%)
 2. Additional ore gathered after completing the mining operation: 0.787M m3 (18.70%)
@@ -88,7 +100,7 @@ Choosing _Strip Miner I_ over Crystal Type B II results in:
 
 <!-- END GENERATED residue-report -->
 
-The chart below shows the content of the mining hold filled by the three Hulks over time.
+The chart below shows the content of the mining hold filled by the three Hulks over time (including crits).
 
 ![residue_](residue_graph.png)
 

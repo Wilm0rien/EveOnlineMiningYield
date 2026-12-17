@@ -68,6 +68,8 @@ DEEP_CORE_MINER_II = MiningModule("Modulated Deep Core Miner II", amount=30, dur
                                   residue_chance=34, crit_chance=0.01, crit_bonus_yield=2.0)
 STRIP_MINER_I = MiningModule("Strip Miner I", amount=150, duration=45,
                              residue_chance=0, crit_chance=0.01, crit_bonus_yield=2.0)
+ORE_STRIP_MINER = MiningModule("ORE Strip Miner", amount=200, duration=45,  # faction, no crystals, no residue
+                               residue_chance=0, crit_chance=0.01, crit_bonus_yield=2.0)
 ICE_HARVESTER_II = MiningModule("Ice Harvester II", amount=1000, duration=200,
                                 residue_chance=34, crit_chance=0.01, crit_bonus_yield=2.0)
 ICE_MINING_LASER_II = MiningModule("Ice Mining Laser II", amount=1000, duration=300,

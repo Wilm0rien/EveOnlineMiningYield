@@ -31,12 +31,13 @@ TYPES = {
         "Porpoise", "Orca", "Rorqual", "Odysseus",
     ],
     "mining_modules": [
-        "Miner II", "Modulated Deep Core Miner II", "Strip Miner I", "Modulated Strip Miner II",
+        "Miner II", "Modulated Deep Core Miner II", "Strip Miner I", "ORE Strip Miner", "Modulated Strip Miner II",
         "Ice Harvester II", "Ice Mining Laser II",
     ],
     "crystals": [
         "Simple Asteroid Mining Crystal Type A II", "Simple Asteroid Mining Crystal Type B II",
         "Simple Asteroid Mining Crystal Type C II",
+        "Ubiquitous Moon Mining Crystal Type A II", "Ubiquitous Moon Mining Crystal Type B II",
     ],
     "fitting": [
         "Mining Laser Upgrade II", "Ice Harvester Upgrade II",

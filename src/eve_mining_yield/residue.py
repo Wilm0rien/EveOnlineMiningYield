@@ -1,8 +1,8 @@
 """Residue simulation: how crystal choice affects clearing an ore site (data state: Catalyst).
 
 Three Hulks with a Rorqual ICT2 boost mine a Colossal Asteroid Cluster with
-three setups: Strip Miner I (no residue), Modulated Strip Miner II with Type A II
-crystals and with Type B II crystals. Cycle time, amount, residue chance and crit
+four setups: Strip Miner I and ORE Strip Miner (no crystals, no residue), and
+Modulated Strip Miner II with Type A II crystals and with Type B II crystals. Cycle time, amount, residue chance and crit
 chance all come from the yield model (``model.py``), so they follow the skill
 profile and the game data snapshot.
 
@@ -82,10 +82,11 @@ def _boost(name=BOOST_NAME):
 
 
 def default_setups(skills=model.ALL_V, crits=model.DEFAULT_CRITS, boost_name=BOOST_NAME):
-    """The three setups of the README example, computed from the yield model."""
+    """The setups of the README example, computed from the yield model."""
     boost = _boost(boost_name)
     setups = []
     for name, module, crystal in (("Strip Miner I", g.STRIP_MINER_I, None),
+                                  ("ORE Strip Miner", g.ORE_STRIP_MINER, None),
                                   ("Crystal Type A II", g.STRIP_MINER_II, g.CRYSTAL_A_II),
                                   ("Crystal Type B II", g.STRIP_MINER_II, g.CRYSTAL_B_II)):
         hulk = replace(ships.HULK, ore=replace(ships.HULK.ore, module=module))
@@ -161,7 +162,8 @@ def plot(time_line, results, path=IMAGE_NAME):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    colors = {"Strip Miner I": "red", "Crystal Type A II": "limegreen", "Crystal Type B II": "blue"}
+    colors = {"Strip Miner I": "red", "ORE Strip Miner": "darkorange",
+              "Crystal Type A II": "limegreen", "Crystal Type B II": "blue"}
     fig, ax = plt.subplots(figsize=(8, 6), dpi=100)
     for r in results:
         ax.plot(time_line, [r.hold_at(m * 60) for m in time_line], label=r.setup.name,
@@ -174,7 +176,7 @@ def plot(time_line, results, path=IMAGE_NAME):
     ax.set_ylim(bottom=0)
     ax.set_xlim(left=0)
     ax.ticklabel_format(axis="y", style="plain")
-    ax.legend(loc="upper left", bbox_to_anchor=(0, -0.1), ncol=3, frameon=False, fontsize=8)
+    ax.legend(loc="upper left", bbox_to_anchor=(0, -0.1), ncol=4, frameon=False, fontsize=8)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
