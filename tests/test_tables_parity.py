@@ -1,26 +1,27 @@
-"""Phase 0 parity: the Python port must reproduce the Perl tables byte for byte."""
+"""The tables must match the reviewed reference output in tests/golden/tables.txt.
+
+Changing the output is a deliberate act: run ``UPDATE_GOLDEN=1 python -m pytest``,
+review the diff of tests/golden/tables.txt and commit it together with the code
+change that caused it. tests/golden/tables_19.11.txt is the original Perl output
+(the state before the 2026 update) and is never regenerated.
+"""
 
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 from eve_mining_yield.tables import render_all
 
 ROOT = Path(__file__).resolve().parents[1]
-GOLDEN = ROOT / "tests" / "golden" / "tables_19.11.txt"
-PERL_SCRIPT = ROOT / "EveOnlineMiningYield.pl"
-
-
-def golden_text():
-    return GOLDEN.read_bytes().decode("utf-8")
+GOLDEN = ROOT / "tests" / "golden" / "tables.txt"
 
 
 def test_render_all_matches_golden():
-    assert render_all() == golden_text()
+    text = render_all()
+    if os.environ.get("UPDATE_GOLDEN") == "1":
+        GOLDEN.write_bytes(text.encode("utf-8"))
+    assert text == GOLDEN.read_bytes().decode("utf-8")
 
 
 def test_cli_output_matches_golden_bytes():
@@ -30,10 +31,3 @@ def test_cli_output_matches_golden_bytes():
         cwd=ROOT, capture_output=True, check=True, env=env,
     )
     assert result.stdout == GOLDEN.read_bytes()
-
-
-@pytest.mark.skipif(shutil.which("perl") is None or not PERL_SCRIPT.exists(),
-                    reason="perl or the original Perl script is not available")
-def test_live_perl_matches_python():
-    result = subprocess.run(["perl", str(PERL_SCRIPT)], cwd=ROOT, capture_output=True, check=True)
-    assert result.stdout.decode("utf-8") == render_all()

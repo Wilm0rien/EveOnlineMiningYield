@@ -1,11 +1,8 @@
-"""Mining yield tables: a 1:1 port of EveOnlineMiningYield.pl (data state: patch 19.11).
+"""Mining yield tables (ported from EveOnlineMiningYield.pl, data state: patch 19.11).
 
-Phase 0 rule: this module must produce byte-identical output to the Perl script
-(see tests/golden/tables_19.11.txt). Therefore:
-  * every multiplication keeps the Perl operand order (float rounding!),
-  * the Perl control-flow quirks are reproduced on purpose (marked "QUIRK"),
-  * names follow the Perl variables so the two can be diffed side by side.
-Fixes that change the output belong to the phase after the port.
+The expected output is tests/golden/tables.txt; the original Perl output is kept
+in tests/golden/tables_19.11.txt. Output changes are made deliberately, one
+commit at a time (regenerate the golden file with UPDATE_GOLDEN=1 pytest).
 """
 
 SHIP_LIST = ["Venture", "Endurance", "Prospect", "Procurer", "Retriever", "Covetor", "Skiff",
@@ -17,8 +14,7 @@ ORE_DRONE_LIST = ["Mining Drone I", "Mining Drone II", "Augmented Mining Drone",
 ICE_DRONE_LIST = ["Ice Harvesting Drone I", "Ice Harvesting Drone II",
                   "Augmented Ice Harvesting Drone", "Excavator Ice Harvesting Drone"]
 
-# QUIRK: "Porpise Boot" typo kept for output parity (fixed after Phase 0).
-BOOST_LIST = ["no Boost", "Porpise Boot", "Orca Boost", "Orca ICT1 Boost", "Orca ICT2 Boost",
+BOOST_LIST = ["no Boost", "Porpoise Boost", "Orca Boost", "Orca ICT1 Boost", "Orca ICT2 Boost",
               "Rorqual Boost", "Rorqual ICT1 Boost", "Rorqual ICT2 Boost"]
 
 RORQUALS = ("Rorqual", "Rorqual ICT1", "Rorqual ICT2")
@@ -37,15 +33,21 @@ def render_ship_table(mining_type, yield_type):
     out = ["%s|\n" % headline_string, "%s|\n" % column_separator]
 
     for ship in SHIP_LIST:
-        out_string = "|%12.12s" % ship
+        cells = []
         for boost_type in BOOST_LIST:
             if mining_type == "ORE":
-                out_string += "|%s" % get_ore_mining_amount(boost_type, yield_type, ship)
+                cells.append(get_ore_mining_amount(boost_type, yield_type, ship))
             elif mining_type == "ICE":
-                out_string += "|%s" % get_ice_mining_amount(boost_type, yield_type, ship)
-        out_string += "|\n"
-        out.append(out_string)
+                cells.append(get_ice_mining_amount(boost_type, yield_type, ship))
+        out.extend(_row(ship, cells))
     return "".join(out)
+
+
+def _row(ship, cells):
+    """One table row; ships without any value in the table are left out."""
+    if all(c == _blank() for c in cells):
+        return []
+    return ["|%12.12s" % ship + "".join("|%s" % c for c in cells) + "|\n"]
 
 
 def render_drone_table(mining_type, yield_type):
@@ -65,14 +67,13 @@ def render_drone_table(mining_type, yield_type):
 
     out = ["%s|\n" % headline_string, "%s|\n" % column_separator]
     for ship in SHIP_LIST:
-        out_string = "|%12.12s" % ship
+        cells = []
         for drone_type in drone_list:
             if mining_type == "ORE":
-                out_string += "|%s" % get_ore_drone_amount(drone_type, yield_type, ship)
+                cells.append(get_ore_drone_amount(drone_type, yield_type, ship))
             elif mining_type == "ICE":
-                out_string += "|%s" % get_ice_drone_amount(drone_type, yield_type, ship)
-        out_string += "|\n"
-        out.append(out_string)
+                cells.append(get_ice_drone_amount(drone_type, yield_type, ship))
+        out.extend(_row(ship, cells))
     return "".join(out)
 
 
@@ -108,7 +109,7 @@ def get_boost_factor(boost_type):
 
     if boost_type == "no Boost":
         boost_factor = 1
-    elif boost_type == "Porpise Boot":
+    elif boost_type == "Porpoise Boost":
         porpoise_boost = (Mining_Laser_optimization_base_1
                           * Tech_2_Command_Burst_Modules_1
                           * (1 + 0.1 * Mining_Director_Skill)
