@@ -403,8 +403,18 @@ ICE DRONE m3_per_second
 |Rorqual ICT2|  108.49|  144.66|  154.99|  349.97|
 
 ## Code
-* The code to generate these tables is [here](EveOnlineMiningYield.pl)
-* The code to generate the residue graph is [here](gen_residue_graph.pl)
+The code is written in Python (3.11 or newer).
+* The code to generate these tables is [here](src/eve_mining_yield/tables.py)
+* The code to generate the residue graph is [here](src/eve_mining_yield/residue.py)
+
+```sh
+pip install -e .[dev]                          # matplotlib (graph) and pytest
+python -m eve_mining_yield tables              # print the markdown tables
+python -m eve_mining_yield residue --seed 1    # residue report + residue_graph.png
+python -m pytest                               # check the output against the reference data
+```
+
+The original Perl scripts are kept in the git tag `perl-19.11-final`.
 
 # COPYRIGHT NOTICE
 EVE Online and the EVE logo are the registered trademarks of CCP hf. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of CCP hf. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of CCP hf. CCP hf. has granted permission to EveOnlineMiningYield to use EVE Online and all associated logos and designs for promotional and information purposes on its website but does not endorse, and is not in any way affiliated with, EveOnlineMiningYield. CCP is in no way responsible for the content on or functioning of this website, nor can it be liable for any damage arising from the use of this website.
