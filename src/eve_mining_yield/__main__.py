@@ -11,7 +11,7 @@ def main(argv=None):
     p_tab.add_argument("--skills", metavar="JSON",
                        help='skill levels, e.g. {"Mining Barge": 4, "Exhumers": 3}; unlisted skills are V')
     p_res = sub.add_parser("residue", help="run the residue simulation and draw the graph")
-    p_res.add_argument("--seed", type=int, default=None, help="random seed (reproducible run)")
+    p_res.add_argument("--seed", type=int, default=1, help="random seed (default 1, the README run)")
     p_res.add_argument("--image", default="residue_graph.png", help="output PNG ('' for none)")
     args = parser.parse_args(argv)
 

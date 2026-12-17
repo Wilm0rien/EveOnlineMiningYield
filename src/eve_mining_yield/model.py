@@ -1,6 +1,7 @@
 """Yield calculations: modules, drones and boosts for a given skill profile."""
 
 import json
+import math
 from dataclasses import dataclass
 
 from . import gamedata as g
@@ -128,9 +129,12 @@ class ModuleCycle:
 
 
 def ore_cycle(ship, boost, skills=ALL_V, crystal=g.CRYSTAL_B_II, crits=DEFAULT_CRITS):
+    """Cycle of one ore module; crystal=None for modules without crystals (Strip Miner I)."""
     fit = ship.ore
     if fit is None:
         return None
+    if crystal is None:
+        crystal = NO_CRYSTAL
     amount = (fit.module.amount * crystal.yield_multiplier
               * g.SKILL_MINING.factor(skills) * g.SKILL_ASTROGEOLOGY.factor(skills)
               * _product(fit.yield_bonuses, skills)
@@ -154,6 +158,45 @@ def ice_cycle(ship, boost, skills=ALL_V, crits=DEFAULT_CRITS):
                 * g.YETI_IH1005.factor(skills)
                 * laser_duration_factor(boost, skills))
     return ModuleCycle(fit.module.amount, duration, fit.modules, *_crit(fit, boost, skills, crits))
+
+
+# --- residue ------------------------------------------------------------------
+NO_CRYSTAL = g.Crystal("no crystal", yield_multiplier=1.0, duration_multiplier=1.0, residue_bonus=0.0)
+
+
+def stacking_penalized(factors):
+    """Combine multipliers that are stacking-penalized against each other.
+
+    EVE/Pyfa rule: bonuses and penalties are ranked separately by size; the i-th
+    one (0-based) only counts with weight exp(-i^2 / 7.1289).
+    """
+    total = 1.0
+    for group in ([f for f in factors if f > 1], [f for f in factors if f < 1]):
+        group.sort(key=lambda f: -abs(f - 1))
+        for i, f in enumerate(group):
+            total *= 1 + (f - 1) * math.exp(-i ** 2 / 7.1289)
+    return total
+
+
+def efficiency_residue_factor(boost, skills):
+    """Residue multiplier from the Mining Laser Efficiency charge (second burst, see efficiency_crit_factor)."""
+    if boost.burst_modules < 2:
+        return 1.0
+    return 1 + g.LASER_EFFICIENCY_RESIDUE / 100 * burst_strength(boost, skills)
+
+
+def residue_chance(module, boost, skills=ALL_V, crystal=None, crits=DEFAULT_CRITS):
+    """Residue probability per cycle (0..1).
+
+    The crystal adds percentage points to the module's base chance, then the
+    Survey Chipset and the burst reduce it; those two are stacking-penalized
+    against each other (Pyfa effect 12761 and warfare buff 2517).
+    """
+    base = module.residue_chance + (crystal.residue_bonus if crystal else 0)
+    factors = [efficiency_residue_factor(boost, skills)]
+    if crits.chipset:
+        factors.append(g.SURVEY_CHIPSET_II_RESIDUE.factor(skills))
+    return max(0.0, min(1.0, base / 100 * stacking_penalized(factors)))
 
 
 # --- drones -------------------------------------------------------------------

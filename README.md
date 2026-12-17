@@ -11,6 +11,8 @@ Currently this page excludes Mercoxit and Gas yields.
 
 * Depending on the residue probability ore is removed from the asteroid additional to the mined ore amount.
 * The waste is removed from the asteroid after mining happened, therefore this mechanic does not affect mining yield per cycle.
+* The crystal adds percentage points to the module's residue probability (Type A II +3.6, Type B II +30). The Mining Survey Chipset (-20 % for T2) and the Mining Laser Efficiency burst charge (-15 % x burst strength) reduce it; both are stacking-penalized against each other.
+* Since Catalyst, critical successes add extra ore to the hold without depleting the asteroid.
 
 The residue probability affects:
 1. the time needed to deplete the ore site 
@@ -18,23 +20,23 @@ The residue probability affects:
 
 ## Residue Crystal Type Comparison
 
-This example Scenario consists of three Hulks with Rorqual Boost mining a Colossal Asteroid Cluster filled with 3.6M m3 (Bistot and Arkonor). In order to compare the crystal types the Rorqual drones are not used in this example.
+This example scenario consists of three Hulks (Survey Chipset II fitted) with Rorqual ICT2 boost (Laser Optimization and Laser Efficiency charges) mining a Colossal Asteroid Cluster filled with 3.6M m3 (Bistot and Arkonor, volume as in the 19.11 example). In order to compare the crystal types the Rorqual drones are not used in this example. Residue and crits are random, the numbers below are the run with seed 1 (`python -m eve_mining_yield residue`).
 
-|Crystal Type|Residue Probability|Cluster Depleted|Ore Mined|
-|:-|:-|:-|:-|
-|strip_miner_I|0 %|263 min| 3.598 m3|
-|Crystal_Type_A_II|37.6 %|133 min| 2.626 m3|
-|Crystal_Type_B_II|64 %|88 min| 2.174 m3|
+|Setup|Residue Probability|Crit Chance|Cluster Depleted|Ore Mined|incl. Crits|
+|:-|:-|:-|:-|:-|:-|
+|Strip Miner I|0.0 %|5.5 %|262 min|3.600M m3|4.212M m3|
+|Crystal Type A II|12.0 %|5.5 %|162 min|3.207M m3|3.779M m3|
+|Crystal Type B II|20.3 %|5.5 %|120 min|2.971M m3|3.424M m3|
 
-Choosing _Crystal Type A_ over Crystal Type B results in:
-1. Additional time needed to deplete the ore site with Crystal_Type_A_II: 45 min (33.97%)
-2. Additional ore gathered after completing the mining operation with Crystal_Type_A_II: 0.453M m3 (17.24%)
-3. Ore that would have been gathered in the same time (45 min) with Crystal_Type_B_II in another cluster 1.120M m3(51.53%)
+Choosing _Crystal Type A II_ over Crystal Type B II results in:
+1. Additional time needed to deplete the ore site: 41 min (25.85%)
+2. Additional ore gathered after completing the mining operation: 0.355M m3 (9.39%)
+3. Ore that would have been gathered in the same time (41 min) with Crystal Type B II in another cluster: 1.207M m3 (35.25%)
 
-Choosing _Strip_Miner_I_ over Crystal Type B results in:
-1. Additional time needed to deplete the ore site with strip_miner_I: 174 min (66.46%)
-2. Additional ore gathered after completing the mining operation with strip_miner_I: 1.425M m3 (39.59%)
-3. Ore that would have been gathered in the same time (174 min) with Crystal_Type_B_II in another cluster 4.314M m3 (198.49%)
+Choosing _Strip Miner I_ over Crystal Type B II results in:
+1. Additional time needed to deplete the ore site: 142 min (54.16%)
+2. Additional ore gathered after completing the mining operation: 0.787M m3 (18.70%)
+3. Ore that would have been gathered in the same time (142 min) with Crystal Type B II in another cluster: 4.090M m3 (119.44%)
 
 The chart below shows the content of the mining hold filled by the three Hulks over time.
 
