@@ -1,6 +1,6 @@
 # Update & Research Plan: EveOnlineMiningYield (19.11 → Dec 2026)
 
-Created 2026-12-15, updated 2026-12-17 with findings from Pyfa (section 2a). Status: **Phase 0 (Perl → Python) done and committed on branch `2026update`.** No game value has changed yet.
+Created 2026-12-15, updated 2026-12-17 with findings from Pyfa (section 2a). Status: **Phase 0 (Perl → Python) and Phase 1 (section 5, steps 1–8) done and committed on branch `2026update`.** The README now shows Catalyst-era numbers generated from the model; see "Status: Phase 1" in section 5.
 
 ## 1. Where the project stands today
 
@@ -335,13 +335,36 @@ The game's display rounds values. If the measured values are within about ±0.05
 8. **Rewrite the README.** New Catalyst mechanics section (crits, 4× cycles, rounding), refreshed screenshots, a "data as of <patch>" line, and a changelog section. Fix the "Porpise Boot" typo and the Venture drone count.
 9. **Optional scope.** Gas (2× cycles, harvesters on barges), Mercoxit, moon ore, Prismaticite (phased 10 % vs 100 %), Grade-0 ores (ISK only).
 
+### Status: Phase 1 done (2026-12-17)
+One commit per step on `2026update`, 186 tests green:
+
+| Commit | Step |
+|:-|:-|
+| `7bb59ae` | Phase 0 fixes: "Porpoise Boost" typo, empty rows dropped |
+| `feacc85` | Porpoise drone bonuses per current game data (+10 %/level ore, -5 %/level ice, no role bonus) |
+| `b4c607a` | `tools/pyfa_extract.py` and `data/pyfa_snapshot.json` (Pyfa v2.71.0, client build 3798390) |
+| `855f36a` | Step 2+3: data-driven model (`gamedata.py`, `ships.py`, `model.py`), every constant tested against the snapshot, skill profiles (`--skills`), Catalyst 4× cycle split |
+| `4e45c5f` | Step 5: Venture CI, Pioneer, Pioneer CI, Outrider, Perseverance; Outrider/Odysseus/Porpoise (+cores) boosts; Pluto drones |
+| `368d211` | Step 4: crit expected value tables (chipset, booster option, Mining Laser Efficiency, Consortium Issue and Perseverance bonuses) |
+| `cd46e23` | Step 6: residue simulation from the model (residue reductions, crits, cycle-exact, seed 1), new graph |
+| `e6e4f47` | Step 7: README tables generated between marker comments; `readme --check` and a test keep them in sync |
+| (this commit) | Step 8: README rewritten (what changed, assumptions, boost table, formulas, data-source line) |
+
+Deviations from the steps above:
+- **Burst-charge switch:** not added. Boosters with two or more bursts are assumed to run Laser Optimization and Mining Laser Efficiency; the Outrider only Laser Optimization.
+- **Chipset tier:** only Survey Chipset II on/off (`CritSetup`); the Imperial Electronics booster is an option in the model but not in the CLI or README.
+- **Not done:** mutated drones, officer modules, changelog section in the README, refreshed screenshots (backlog), CI.
+
 ## 6. Backlog (not possible right now)
 - **R3a:** in-game check of burst residue vs boost strength. Needs Singularity access or a second character with a real Mining Foreman booster. Until then the tables use **Pyfa's model** (residue reduction scales with burst strength) and the README says so.
 - **Boosted in-game screenshots** (max-boost Hulk ore and ice, Excavator drone, ice drone cycle), to replace the old 19.11 screenshots. Same reason: the fitting simulator applies no fleet boosts.
 - **Ice crit rounding** (R3.2). Needs real ice mining with crits.
+- **Colossal Asteroid Cluster volume** in the residue example is still the 19.11 value; check it in game (any character can warp to the site and add up the asteroids).
+- **CLI options** `--no-chipset` / `--booster I|II|III` for the tables (the model already supports both).
+- **Optional scope** (step 9): gas, Mercoxit, moon ore; mutated drones and officer modules as notes.
 
 ## 7. Open questions for the maintainer
 - ~~Stay in Perl or move to Python?~~ Decided 2026-12-15: move to Python first (Phase 0).
 - Add the GitHub Actions CI in Phase 0 or later?
-- Publish expected-value-with-crits as the headline number, or keep base yield as the headline and show crits separately?
-- Which skill and boost profile counts as "max": with or without Mining Exploitation V (a rank 6 skill), boosters, and officer modules?
+- Publish expected-value-with-crits as the headline number, or keep base yield as the headline and show crits separately? (Current README: base yield first, crit table right after it.)
+- Which skill and boost profile counts as "max": with or without Mining Exploitation V (a rank 6 skill), boosters, and officer modules? (Current README: all skills V incl. Mining Exploitation, Survey Chipset II, no Imperial Electronics booster, no officer modules.)

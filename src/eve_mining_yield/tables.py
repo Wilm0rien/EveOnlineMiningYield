@@ -92,6 +92,23 @@ def drone_fit_table(mining_type, skills=model.ALL_V, ships=SHIPS):
     return _table(["Drone Rigs"] + list(drones), rows)
 
 
+def burst_table(skills=model.ALL_V, boosts=BOOSTS):
+    """What each booster does: burst strength and the resulting charge effects."""
+    rows = []
+    for boost in boosts:
+        if boost.hull is None:
+            continue
+        rows.append((boost.name, [
+            "%8.3f" % model.burst_strength(boost, skills),
+            "%6d" % boost.burst_modules,
+            "%+7.1f %%" % ((model.laser_duration_factor(boost, skills) - 1) * 100),
+            "%+7.1f %%" % ((model.efficiency_crit_factor(boost, skills) - 1) * 100),
+            "%+7.1f %%" % ((model.efficiency_residue_factor(boost, skills) - 1) * 100),
+        ]))
+    table = _table(["Burst Strength", "Bursts", "Cycle Time", "Crit Chance", "Residue Chance"], rows)
+    return table.replace("|Ship|", "|Boost|", 1)
+
+
 def render_all(skills=model.ALL_V, crits=model.DEFAULT_CRITS):
     parts = []
     for mining_type in ("ORE", "ICE"):

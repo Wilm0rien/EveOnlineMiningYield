@@ -11,6 +11,9 @@ data (negative = reduction).
 
 from dataclasses import dataclass
 
+# The game data these constants were checked against (meta of data/pyfa_snapshot.json).
+DATA_SOURCE = {"pyfa_version": "v2.71.0", "client_build": 3798390, "dump_date": "2026-12-08"}
+
 
 @dataclass(frozen=True)
 class MiningModule:

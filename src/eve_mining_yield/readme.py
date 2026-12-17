@@ -14,14 +14,17 @@ shows the all-skills-V profile with the default crit setup.
 
 import re
 
-from . import model, residue, tables
+from . import gamedata, model, residue, tables
 
 _BLOCK = re.compile(r"(<!-- BEGIN GENERATED ([\w-]+) -->\n)(.*?)(<!-- END GENERATED \2 -->)", re.S)
 
 
 def sections(skills=model.ALL_V, crits=model.DEFAULT_CRITS):
     """Generated markdown by block name."""
-    out = {}
+    src = gamedata.DATA_SOURCE
+    out = {"data-source": "Game data: Pyfa %s static data, EVE client build %d (data dump %s).\n"
+                          % (src["pyfa_version"], src["client_build"], src["dump_date"]),
+           "burst-strength": tables.burst_table(skills)}
     for mining_type in ("ORE", "ICE"):
         key = mining_type.lower()
         for yield_type in tables.SHIP_YIELD_TYPES:

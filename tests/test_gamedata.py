@@ -5,6 +5,7 @@ the constant in gamedata.py / ships.py and review the resulting table diff.
 """
 
 import json
+from datetime import datetime, timezone
 from dataclasses import fields
 from pathlib import Path
 
@@ -33,6 +34,9 @@ def bonus_value(source, attribute):
 def test_snapshot_metadata():
     meta = SNAPSHOT["meta"]
     assert meta["client_build"] and meta["dump_time"]
+    dump_date = datetime.fromtimestamp(meta["dump_time"], timezone.utc).strftime("%Y-%m-%d")
+    assert g.DATA_SOURCE == {"pyfa_version": meta["pyfa_version"], "client_build": meta["client_build"],
+                             "dump_date": dump_date}
 
 
 # --- items --------------------------------------------------------------------

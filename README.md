@@ -1,7 +1,53 @@
 # EveOnlineMiningYield
-This is a followup to a [reddit post](https://www.reddit.com/r/Eve/comments/5bp0sm/mining_yield_with_the_november_update/) which shows the comparison of the different combinations of mining ships and boost.
+This is a follow-up to a [reddit post](https://www.reddit.com/r/Eve/comments/5bp0sm/mining_yield_with_the_november_update/) which compares the mining yield of the different combinations of mining ships and boosts. All numbers on this page are computed from the game data by the code in this repository.
 
-Currently this page excludes Mercoxit and Gas yields.
+<!-- BEGIN GENERATED data-source -->
+
+Game data: Pyfa v2.71.0 static data, EVE client build 3798390 (data dump 2026-12-08).
+
+<!-- END GENERATED data-source -->
+
+This page excludes Mercoxit and gas.
+
+# What Changed Since Patch 19.11
+
+* **Catalyst (November 2025):** mining lasers and strip miners cycle four times faster and mine a quarter of the amount per cycle, so the yield per second is unchanged. Ice harvesters keep their cycle time.
+* **Critical successes (Catalyst):** every laser and harvester cycle has a chance (1 % base) to mine extra ore (+200 % of the cycle's yield, base). Mining Precision and Mining Exploitation, the Mining Survey Chipset, the Mining Laser Efficiency burst charge, the Imperial Electronics boosters and some ship bonuses raise them. Drones do not crit. The ship tables show the yield with and without the expected value of crits.
+* **Residue:** the Mining Survey Chipset and the Mining Laser Efficiency burst charge reduce the residue probability (see below).
+* **Ships and boosters added since 19.11:** Venture Consortium Issue, Pioneer, Pioneer Consortium Issue, Outrider, Perseverance (ice), the Porpoise with its industrial cores, the Odysseus as booster and the Pluto drones of the Rorqual.
+* The Porpoise drone bonuses follow the current game data (+10 % ore drone yield and -5 % ice drone cycle time per Industrial Command Ships level).
+
+# Assumptions
+
+* **Skills:** all skills at level V. Other skill profiles: `python -m eve_mining_yield tables --skills profile.json`.
+* **Fits:** maximum yield fits with Mining Laser Upgrade II or Ice Harvester Upgrade II in the low slots, a Highwall Mining MX-1005 or Yeti Harvesting IH-1005 implant, Medium Ice Harvester Accelerator I rigs on barges and exhumers for ice, and the drone rigs listed in the drone tables. Mining frigates and destroyers use Modulated Deep Core Miner II, barges and exhumers Modulated Strip Miner II, always with Simple Asteroid Mining Crystal Type B II. The exact fits are in [ships.py](src/eve_mining_yield/ships.py).
+* **Boosts:** Mining Foreman Burst II with a Mining Foreman Mindlink and Mining Director V, plus the boosting ship's bonus and industrial core. The first burst runs the Mining Laser Optimization charge (cycle time), the second the Mining Laser Efficiency charge (crit chance and residue). The Outrider fits only one burst; the Odysseus can run bursts but has no Mining Foreman bonus.
+* **Burst strength** multiplies all values of a charge, as in Pyfa. This is not yet confirmed in game for the crit and residue values of the Mining Laser Efficiency charge.
+* **Crits:** the tables "including crits" assume a Mining Survey Chipset II and no Imperial Electronics booster.
+* **Drones:** the drone numbers do not consider the yield lost to drone travel time.
+* **Screenshots** are from patch 19.11. The per-second values they show are still valid.
+
+## Boosts
+
+<!-- BEGIN GENERATED burst-strength -->
+
+|Boost|Burst Strength|Bursts|Cycle Time|Crit Chance|Residue Chance|
+|:-|:-|:-|:-|:-|:-|
+|     Outrider Boost|   2.578|     1|  -38.7 %|   +0.0 %|   +0.0 %|
+|     Odysseus Boost|   2.344|     2|  -35.2 %| +117.2 %|  -35.2 %|
+|     Porpoise Boost|   2.578|     2|  -38.7 %| +128.9 %|  -38.7 %|
+|Porpoise ICT1 Boost|   2.707|     2|  -40.6 %| +135.4 %|  -40.6 %|
+|Porpoise ICT2 Boost|   2.771|     2|  -41.6 %| +138.6 %|  -41.6 %|
+|         Orca Boost|   2.695|     3|  -40.4 %| +134.8 %|  -40.4 %|
+|    Orca ICT1 Boost|   2.965|     3|  -44.5 %| +148.2 %|  -44.5 %|
+|    Orca ICT2 Boost|   3.100|     3|  -46.5 %| +155.0 %|  -46.5 %|
+|      Rorqual Boost|   2.930|     3|  -43.9 %| +146.5 %|  -43.9 %|
+| Rorqual ICT1 Boost|   3.809|     3|  -57.1 %| +190.4 %|  -57.1 %|
+| Rorqual ICT2 Boost|   4.102|     3|  -61.5 %| +205.1 %|  -61.5 %|
+
+<!-- END GENERATED burst-strength -->
+
+Burst strength = 1.25 (T2 burst) x 1.25 (mindlink) x 1.5 (Mining Director V) x ship bonus x industrial core. Each charge value is multiplied by the burst strength: Mining Laser Optimization -15 % cycle time, Mining Laser Efficiency +50 % crit chance and -15 % residue probability.
 
 # Residue Mechanic
 
@@ -15,12 +61,12 @@ Currently this page excludes Mercoxit and Gas yields.
 * Since Catalyst, critical successes add extra ore to the hold without depleting the asteroid.
 
 The residue probability affects:
-1. the time needed to deplete the ore site 
+1. the time needed to deplete the ore site
 2. the overall ore gathered after completing the mining operation.
 
 ## Residue Crystal Type Comparison
 
-This example scenario consists of three Hulks (Survey Chipset II fitted) with Rorqual ICT2 boost (Laser Optimization and Laser Efficiency charges) mining a Colossal Asteroid Cluster filled with 3.6M m3 (Bistot and Arkonor, volume as in the 19.11 example). In order to compare the crystal types the Rorqual drones are not used in this example. Residue and crits are random, the numbers below are the run with seed 1 (`python -m eve_mining_yield residue`).
+This example scenario consists of three Hulks (Survey Chipset II fitted) with Rorqual ICT2 boost mining a Colossal Asteroid Cluster filled with 3.6M m3 (Bistot and Arkonor, volume as in the 19.11 example). In order to compare the crystal types the Rorqual drones are not used in this example. Residue and crits are random; the numbers below are the run with seed 1 (`python -m eve_mining_yield residue`).
 
 <!-- BEGIN GENERATED residue-report -->
 
@@ -48,16 +94,15 @@ The chart below shows the content of the mining hold filled by the three Hulks o
 
 # Ore Mining Yield
 
-Yield values for Ore. 
-
-*Only Crystal_Type_B_II is used for the numbers below*.
+*Only Simple Asteroid Mining Crystal Type B II is used for the numbers below.*
 
 ## Ship Yields
-The game displays the outcome of mining yield in the tooltip of the mining laser. For example when a hulk is boosted to the maximum possible value it displays a **68.6m3/s** value on its mining laser see this example screenshot: 
+
+The show info window of a mining module lists its mining amount per cycle and its cycle time. A Hulk boosted to the maximum possible value (Rorqual ICT2) mines 686 m3 every 10.0 s with each strip miner, which is 68.6 m3/s. The screenshot from patch 19.11 shows the same 68.6 m3/s:
 
 ![in-game-mining-yield](HulkMaxBoost.jpg)
 
-The following table shows the yield in m3/s per *mining laser* (ingame values)
+The following table shows the yield in m3/s per *mining laser* (in-game values):
 
 <!-- BEGIN GENERATED ore-ship-in_game_value -->
 
@@ -79,8 +124,7 @@ The following table shows the yield in m3/s per *mining laser* (ingame values)
 
 <!-- END GENERATED ore-ship-in_game_value -->
 
-
-The following table shows the Yield in m3/s per *ship* (multiple mining lasers)
+The following table shows the yield in m3/s per *ship* (all mining lasers):
 
 <!-- BEGIN GENERATED ore-ship-m3_per_second -->
 
@@ -102,7 +146,7 @@ The following table shows the Yield in m3/s per *ship* (multiple mining lasers)
 
 <!-- END GENERATED ore-ship-m3_per_second -->
 
-The following table shows the same yield per ship including the expected value of critical successes (Catalyst): yield x (1 + crit chance x crit bonus), with a Mining Survey Chipset II fitted.
+The following table shows the same yield per ship including the expected value of critical successes: yield x (1 + crit chance x crit bonus).
 
 <!-- BEGIN GENERATED ore-ship-m3_per_second_with_crits -->
 
@@ -124,95 +168,57 @@ The following table shows the same yield per ship including the expected value o
 
 <!-- END GENERATED ore-ship-m3_per_second_with_crits -->
 
-The formula behind this table is calculated as followed:
+The values are calculated as follows ([model.py](src/eve_mining_yield/model.py)):
 
-```perl
-	# skills 
-	my $Mining_Skill                   = 5;
-	my $Astrogeology_Skill             = 5;
-	my $Mining_Director_Skill          = 5;
-	my $Capital_Industrial_Ships_Skill = 5;
-	my $Mining_Barge_Skill             = 5;
-	my $Exhumer_Skill                  = 5;
-
-	# factors 
-	my $Mining_Foreman_Mindlink_bonus_1  = (1+0.25);
-	my $Mining_Laser_optimization_base_1 = 0.15;
-	my $Tech_2_Command_Burst_Modules_1   = (1+0.25);
-	my $T2_Industrial_Core               = (1+0.40);
-	my $Highwall_Mining_MX1005_Implant   = (1+0.05);
-	my $mining_upgrades_x3               = (1+0.295);
-
-	# Minig Crystal II Attribute
-	my $Asteroid_Specialization_Yield_Modifier =  1.8;
-	my $Asteroid_Specialization_Duration_Modifier =  0.8;
-
-	# Modulated Strip Miner II Attribute
-	my $Strip_Miner_II_Mining_Amount = 480;
-	my $Strip_Miner_II_Cycle_Time    = 180;
-
-	my $rorqual_boost_t2 = $Mining_Laser_optimization_base_1
-		* $Tech_2_Command_Burst_Modules_1
-		* $T2_Industrial_Core
-		* (1+0.1 * $Mining_Director_Skill)
-		* $Mining_Foreman_Mindlink_bonus_1
-		* (1+0.05*$Capital_Industrial_Ships_Skill) ;
-	
-	my $boost_factor = (1- $rorqual_boost_t2);
-
-	my $hulk_base_yield =  $Strip_Miner_II_Mining_Amount 
-		* $Asteroid_Specialization_Yield_Modifier
-		* (1+0.05*$Mining_Skill) 
-		* (1+0.05*$Astrogeology_Skill)
-		* (1+0.03*$Mining_Barge_Skill) 
-		* (1+0.06*$Exhumer_Skill) 
-		* $Highwall_Mining_MX1005_Implant
-		* $mining_upgrades_x3 ;
-
-	my $hulk_base_time =    $Strip_Miner_II_Cycle_Time 
-		* $Asteroid_Specialization_Duration_Modifier
-		* (1-0.03*$Exhumer_Skill)
-		* (1-0.15)  # role bonus
-		* $boost_factor;
-
-	my $mining_yield_per_second = $hulk_base_yield / $hulk_base_time;
-	printf("m3/s     %3.2f\n", $mining_yield_per_second); # prints 68.55
 ```
-
-Mining frigates are all fitted with a Modulated Deep Core Miner II and a Mining Crystal II rather than a Miner II in order to achieve max yield on these ships.
+amount per cycle = module amount x crystal yield (1.8) x Mining V (1.25) x Astrogeology V (1.25)
+                   x ship bonuses x implant (1.05) x Mining Laser Upgrade II (1.09 each)
+cycle time       = module cycle time x crystal duration (Type B II: 0.8) x ship bonuses
+                   x (1 - 0.15 x burst strength)
+crit chance      = 1 % x Mining Precision V (1.5) x Survey Chipset II (1.2) x ship bonuses
+                   x (1 + 0.5 x burst strength)
+crit bonus       = 200 % x Mining Exploitation V (1.25) x Survey Chipset II (1.2) x ship bonuses
+yield per second = amount per cycle / cycle time
+```
 
 ## Drone Yields
 
-The Mining amount of ore collected via drones is listed in the attributes section of the info window for each drone.
-
-The highest in-game value is 1440.20 m3
+The info window of a drone lists its mining amount per 60 s cycle. The highest in-game value is 1440.20 m3 (Excavator Mining Drone on a Rorqual ICT2):
 
 ![in-game-drone-yield](ExcavatorDroneMaxBoost.jpg)
 
-This value is calculated as followed:
-```perl
-	# skills 
-	my $Drone_Interfacing_Skill           = 5;
-	my $Mining_Drone_Operation_Skill      = 5;
-	my $Mining_Drone_Specialization_Skill = 5;
-	my $Industrial_Command_Ships_Skill    = 5;
-
-	# Excavator Mining Drone base yield
-	my $drone_base = 80;
-	my $drone_yield_per_second = $drone_base
-		* (1 + 0.1 * $Industrial_Command_Ships_Skill)
-		* (1 + 0.1 * $Drone_Interfacing_Skill)
-		* (1 + 0.05 * $Mining_Drone_Operation_Skill)
-		* (1 + 0.02 * $Mining_Drone_Specialization_Skill)
-		* (1 + 0.15 ) # medium mining drone augmentor II
-		* (1 + 0.15 ) # medium mining drone augmentor II
-		* (1 + 0.10 ) # medium mining drone augmentor I
-		* (1 + 3.00 ); # 300% ic2 bonus
-
-	printf("%3.2f", $drone_yield_per_second); # prints 1440.20
+```
+amount per cycle = drone amount x Drone Interfacing V (1.5) x Mining Drone Operation V (1.25)
+                   x Mining Drone Specialization V (1.1, T2 and faction drones)
+                   x ship bonuses x industrial core x drone rigs
 ```
 
-The following tables shows the yield in m3 *per 60s drone cycle*
+Drone rigs and the number of drones each hull can launch (drone bandwidth, drone bay, at most 5). Excavator and Pluto drones need a Rorqual. ICT1 and ICT2 mean the ship's Industrial Core I or II is active.
+
+<!-- BEGIN GENERATED ore-drone-fit -->
+
+|Ship|Drone Rigs|Mining Drone I|Mining Drone II|Augmented Mining Drone|Harvester Mining Drone|Excavator Mining Drone|Pluto Mining Drone|
+|:-|:-|:-|:-|:-|:-|:-|:-|
+|                 Venture|2xT2 + 1xT1|   2|   2|   2|   1|        |        |
+|Venture Consortium Issue|2xT2 + 1xT1|   2|   2|   2|   1|        |        |
+|               Endurance|2xT2       |   3|   3|   3|   1|        |        |
+|                 Pioneer|2xT2 + 1xT1|   4|   4|   4|   2|        |        |
+|Pioneer Consortium Issue|2xT2 + 1xT1|   4|   4|   4|   2|        |        |
+|                Outrider|2xT2       |   5|   5|   5|   2|        |        |
+|            Perseverance|2xT2 + 1xT1|   4|   4|   4|   2|        |        |
+|                Procurer|2xT2 + 1xT1|   5|   5|   5|   5|        |        |
+|               Retriever|2xT2 + 1xT1|   5|   5|   5|   5|        |        |
+|                 Covetor|1xT2 + 1xT1|   5|   5|   5|   5|        |        |
+|                   Skiff|2xT2       |   5|   5|   5|   5|        |        |
+|                Mackinaw|2xT2       |   5|   5|   5|   5|        |        |
+|                    Hulk|2xT2       |   5|   5|   5|   5|        |        |
+|                Porpoise|2xT2 + 1xT1|   5|   5|   5|   5|        |        |
+|                    Orca|2xT2 + 1xT1|   5|   5|   5|   5|        |        |
+|                 Rorqual|2xT2 + 1xT1|   5|   5|   5|   5|   5|   5|
+
+<!-- END GENERATED ore-drone-fit -->
+
+The following table shows the yield in m3 *per 60 s drone cycle*:
 
 <!-- BEGIN GENERATED ore-drone-in_game_value -->
 
@@ -243,33 +249,7 @@ The following tables shows the yield in m3 *per 60s drone cycle*
 
 <!-- END GENERATED ore-drone-in_game_value -->
 
-
-List of Drone Mining Augmentor Rigs (T1 and T2) used to max out drone yield.
-
-<!-- BEGIN GENERATED ore-drone-fit -->
-
-|Ship|Drone Rigs|Mining Drone I|Mining Drone II|Augmented Mining Drone|Harvester Mining Drone|Excavator Mining Drone|Pluto Mining Drone|
-|:-|:-|:-|:-|:-|:-|:-|:-|
-|                 Venture|2xT2 + 1xT1|   2|   2|   2|   1|        |        |
-|Venture Consortium Issue|2xT2 + 1xT1|   2|   2|   2|   1|        |        |
-|               Endurance|2xT2       |   3|   3|   3|   1|        |        |
-|                 Pioneer|2xT2 + 1xT1|   4|   4|   4|   2|        |        |
-|Pioneer Consortium Issue|2xT2 + 1xT1|   4|   4|   4|   2|        |        |
-|                Outrider|2xT2       |   5|   5|   5|   2|        |        |
-|            Perseverance|2xT2 + 1xT1|   4|   4|   4|   2|        |        |
-|                Procurer|2xT2 + 1xT1|   5|   5|   5|   5|        |        |
-|               Retriever|2xT2 + 1xT1|   5|   5|   5|   5|        |        |
-|                 Covetor|1xT2 + 1xT1|   5|   5|   5|   5|        |        |
-|                   Skiff|2xT2       |   5|   5|   5|   5|        |        |
-|                Mackinaw|2xT2       |   5|   5|   5|   5|        |        |
-|                    Hulk|2xT2       |   5|   5|   5|   5|        |        |
-|                Porpoise|2xT2 + 1xT1|   5|   5|   5|   5|        |        |
-|                    Orca|2xT2 + 1xT1|   5|   5|   5|   5|        |        |
-|                 Rorqual|2xT2 + 1xT1|   5|   5|   5|   5|   5|   5|
-
-<!-- END GENERATED ore-drone-fit -->
-
-The following table shows the yield in m3/s per ship but *does not consider the yield loss caused by drone travel time*. 
+The following table shows the yield in m3/s per ship but *does not consider the yield loss caused by drone travel time*:
 
 <!-- BEGIN GENERATED ore-drone-m3_per_second -->
 
@@ -300,19 +280,17 @@ The following table shows the yield in m3/s per ship but *does not consider the 
 
 <!-- END GENERATED ore-drone-m3_per_second -->
 
-(ICT1 + ICT2 indicates if a Rorqual as the Industrial Core I or Industrial Core II being active.)
-
 # Ice Mining Yield
 
-Yield values for Ice which can be found [in ice belts](https://imperium.news/eve-mining/what-to-mine/#ice_mining)
+Yield values for ice, which can be found [in ice belts](https://imperium.news/eve-mining/what-to-mine/#ice_mining).
 
 ## Ship Yields
 
-Max yield for Ice is 57.8m3/s as shown in screenshot below
+An ice harvester mines 1000 m3 per cycle. The maximum is a Hulk with Rorqual ICT2 boost: one cycle every 17.3 s, which is 57.8 m3/s, as shown in the screenshot below:
 
 ![ice-in-game-mining-yield](HulkMaxBoostIce.jpg)
 
-The following table shows the yield in m3/s per *ice harvester* (ingame values)
+The following table shows the yield in m3/s per *ice harvester* (in-game values):
 
 <!-- BEGIN GENERATED ice-ship-in_game_value -->
 
@@ -330,8 +308,7 @@ The following table shows the yield in m3/s per *ice harvester* (ingame values)
 
 <!-- END GENERATED ice-ship-in_game_value -->
 
-
-The following table shows the Yield in m3/s per *ship* (multiple mining lasers)
+The following table shows the yield in m3/s per *ship* (all ice harvesters):
 
 <!-- BEGIN GENERATED ice-ship-m3_per_second -->
 
@@ -349,7 +326,7 @@ The following table shows the Yield in m3/s per *ship* (multiple mining lasers)
 
 <!-- END GENERATED ice-ship-m3_per_second -->
 
-The following table shows the same yield per ship including the expected value of critical successes (Catalyst): yield x (1 + crit chance x crit bonus), with a Mining Survey Chipset II fitted.
+The following table shows the same yield per ship including the expected value of critical successes: yield x (1 + crit chance x crit bonus).
 
 <!-- BEGIN GENERATED ice-ship-m3_per_second_with_crits -->
 
@@ -367,73 +344,31 @@ The following table shows the same yield per ship including the expected value o
 
 <!-- END GENERATED ice-ship-m3_per_second_with_crits -->
 
+The values are calculated as follows:
 
-The formular behind this table is calculated as followed:
-
-```perl
-my $Mining_Director_Skill          = 5;
-my $Capital_Industrial_Ships_Skill = 5;
-my $Mining_Foreman_Mindlink_bonus_1  = (1+0.25);
-my $Tech_2_Command_Burst_Modules_1   = (1+0.25);
-my $T2_Industrial_Core               = (1+0.40);
-my $Mining_Laser_optimization_base_1 = 0.15;
-
-my $boost_factor = 1 - $Mining_Laser_optimization_base_1
-			* $Tech_2_Command_Burst_Modules_1
-			* $T2_Industrial_Core
-			* (1+0.1 * $Mining_Director_Skill)
-			* $Mining_Foreman_Mindlink_bonus_1
-			* (1+0.05*$Capital_Industrial_Ships_Skill) ;
-
-my $Mining_Barge_Skill             = 5;
-my $Exhumer_Skill                  = 5;
-my $Ice_Harvesting_Skill           = 5;
-my $Ice_Harvester_II_Base_Duration = 200;
-my $Ice_Harvester_Upgrade_II       = 0.09;
-my $Yeti_Harvesting_IH_1005_Implant = 0.05;
-
-my $Ice_Harvester_Cycle_Time = $Ice_Harvester_II_Base_Duration
-							* (1 - 0.30) # role bonus
-							* (1 - 0.03 * $Mining_Barge_Skill )
-							* (1 - 0.04 * $Exhumer_Skill )
-							* (1 - 0.05 * $Ice_Harvesting_Skill )
-							* (1 - 0.12 ) # Medium Ice Harvesting Accelerator I
-							* (1 - $Ice_Harvester_Upgrade_II ) 
-							* (1 - $Ice_Harvester_Upgrade_II) 
-							* (1 - $Ice_Harvester_Upgrade_II) 
-							* (1 - $Yeti_Harvesting_IH_1005_Implant) 
-							* $boost_factor;
-
-printf("%3.2f", 1000 / $Ice_Harvester_Cycle_Time ) # prints "57.78"
 ```
+cycle time       = module cycle time x ship bonuses x Ice Harvesting V (0.75)
+                   x Medium Ice Harvester Accelerator I (0.88, barges and exhumers)
+                   x Ice Harvester Upgrade II (0.91 each) x implant (0.95)
+                   x (1 - 0.15 x burst strength)
+yield per second = 1000 m3 / cycle time
+```
+
+Crits work as for ore.
 
 ## Drone Yields
 
-The minimum cycle time of an Ice Harvesting Drone is *14.29s* as shown in the screenshot below:
+The minimum cycle time of an ice harvesting drone is *14.29 s* (Excavator Ice Harvesting Drone on a Rorqual ICT2), as shown in the screenshot below:
 
 ![ice-in-game-mining-yield](HarvesterDroneMaxBoost.jpg)
 
-This value is calculated as followed
-```perl
-my $Excavator_Ice_Harvesting_Drone_Duration = 310;
-my $Ice_Harvesting_Drone_Operation_Skill = 5;
-my $Ice_Harvesting_Drone_Specialication_Skill = 5;
-my $Capital_Industrial_Ships_Skill = 5;
-
-my $drone_cycle_duration =$Excavator_Ice_Harvesting_Drone_Duration
-		* (1 - 0.05 * $Ice_Harvesting_Drone_Operation_Skill)
-		* (1 - 0.02 * $Ice_Harvesting_Drone_Specialication_Skill)
-		* (1 - 0.06 * $Capital_Industrial_Ships_Skill)
-		* (1 - 0.85) # -85% ic2 bonus
-		* (1 - 0.10) # Medium Drone Mining Augmentor I
-		* (1 - 0.15) # Medium Drone Mining Augmentor II
-		* (1 - 0.15) # Medium Drone Mining Augmentor II
-		;
-
-printf("%3.2f", $drone_cycle_duration ) # prints 14.29
+```
+cycle time = drone cycle time x Ice Harvesting Drone Operation V (0.75)
+             x Ice Harvesting Drone Specialization V (0.9, T2 and faction drones)
+             x ship bonuses x industrial core x drone rigs
 ```
 
-List of Drone Mining Augmentor Rigs (T1 and T2) used to max out drone yield.
+Drone rigs and the number of drones each hull can launch:
 
 <!-- BEGIN GENERATED ice-drone-fit -->
 
@@ -451,8 +386,7 @@ List of Drone Mining Augmentor Rigs (T1 and T2) used to max out drone yield.
 
 <!-- END GENERATED ice-drone-fit -->
 
-
-The following tables shows the cycle time for a drone depending on which ship is used with the rigs listed above. 
+The following table shows the cycle time of a drone depending on the ship, with the rigs listed above:
 
 <!-- BEGIN GENERATED ice-drone-in_game_value -->
 
@@ -476,8 +410,7 @@ The following tables shows the cycle time for a drone depending on which ship is
 
 <!-- END GENERATED ice-drone-in_game_value -->
 
-
-The following table shows the yield in m3/s per ship but *does not consider the yield loss caused by drone travel time*. 
+The following table shows the yield in m3/s per ship but *does not consider the yield loss caused by drone travel time*:
 
 <!-- BEGIN GENERATED ice-drone-m3_per_second -->
 
@@ -501,17 +434,20 @@ The following table shows the yield in m3/s per ship but *does not consider the 
 
 <!-- END GENERATED ice-drone-m3_per_second -->
 
-## Code
-The code is written in Python (3.11 or newer).
-* The code to generate these tables is [here](src/eve_mining_yield/tables.py)
-* The code to generate the residue graph is [here](src/eve_mining_yield/residue.py)
+# Code
+
+The code is written in Python (3.11 or newer). The game constants in [gamedata.py](src/eve_mining_yield/gamedata.py) and [ships.py](src/eve_mining_yield/ships.py) are checked against a snapshot of the game data ([data/pyfa_snapshot.json](data/pyfa_snapshot.json)), which [tools/pyfa_extract.py](tools/pyfa_extract.py) extracts from a [Pyfa](https://github.com/pyfa-org/Pyfa) checkout.
 
 ```sh
 pip install -e .[dev]                          # matplotlib (graph) and pytest
-python -m eve_mining_yield tables              # print the markdown tables
-python -m eve_mining_yield residue --seed 1    # residue report + residue_graph.png
-python -m pytest                               # check the output against the reference data
+python -m eve_mining_yield tables              # print all tables
+python -m eve_mining_yield tables --skills profile.json   # other skill levels, e.g. {"Exhumers": 4}
+python -m eve_mining_yield residue             # residue report + residue_graph.png (seed 1)
+python -m eve_mining_yield readme              # regenerate the tables in this README
+python -m pytest                               # check game data, model and README
 ```
+
+After a game patch: re-run `python tools/pyfa_extract.py <path to Pyfa>`, run the tests, update the constants that fail and regenerate the README.
 
 The original Perl scripts are kept in the git tag `perl-19.11-final`.
 
