@@ -52,6 +52,7 @@ def test_mining_module(module):
     assert module.residue_chance == a["miningWasteProbability"]
     assert module.crit_chance == a["miningCritChance"]
     assert module.crit_bonus_yield == a["miningCritBonusYield"]
+    assert module.residue_volume == a["miningWastedVolumeMultiplier"]
 
 
 @pytest.mark.parametrize("crystal", [g.CRYSTAL_A_II, g.CRYSTAL_B_II, g.CRYSTAL_C_II], ids=lambda c: c.source)
@@ -60,6 +61,7 @@ def test_crystal(crystal):
     assert crystal.yield_multiplier == a["specializationAsteroidYieldMultiplier"]
     assert crystal.duration_multiplier == a["specializationAsteroidDurationMultiplier"]
     assert crystal.residue_bonus == a["specializationCrystalMiningWasteProbabilityBonus"]
+    assert crystal.residue_volume_bonus == a["specializationCrystalMiningWastedVolumeMultiplierBonus"]
 
 
 def test_ore_strip_miner_takes_ship_bonuses_but_no_crystals():
