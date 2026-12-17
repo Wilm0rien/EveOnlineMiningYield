@@ -526,8 +526,9 @@ def get_ore_drone_amount(drone_type, yield_type, ship_type):
                                   * (1 + 0.15)  # medium mining drone augmentor II
                                   * (1 + 0.15))  # medium mining drone augmentor II
     elif ship_type == "Porpoise":
+        # Porpoise: +10 %/level Industrial Command Ships, no role bonus
+        # (industrialCommandBonusDroneOreMiningYield = 10, game data 2026-12-08)
         drone_yield_per_second = (drone_base
-                                  * (1 + 0.50)  # role bonus
                                   * (1 + 0.1 * Industrial_Command_Ships_Skill)
                                   * (1 + 0.1 * Drone_Interfacing_Skill)
                                   * (1 + 0.05 * Mining_Drone_Operation_Skill)
@@ -646,7 +647,8 @@ def get_ice_drone_amount(drone_type, yield_type, ship_type):
         drone_cycle_duration = (drone_cycle_duration_base
                                 * (1 - 0.05 * Ice_Harvesting_Drone_Operation_Skill)
                                 * (1 - 0.02 * Ice_Harvesting_Drone_Specialication_Skill)
-                                * (1 - 0.10 * Industrial_Command_Ships_Skill)
+                                # industrialCommandBonusDroneIceHarvestingCycleTime = -5
+                                * (1 - 0.05 * Industrial_Command_Ships_Skill)
                                 * (1 - 0.10)  # Medium Drone Mining Augmentor I
                                 * (1 - 0.15)  # Medium Drone Mining Augmentor II
                                 * (1 - 0.15))  # Medium Drone Mining Augmentor II
