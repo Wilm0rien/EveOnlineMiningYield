@@ -60,6 +60,17 @@ def test_residue_chance_with_chipset_and_burst(setups):
     assert setups["ORE Strip Miner"].residue_chance == 0
 
 
+def test_clearing_setup_uses_type_c_without_residue_reduction(setups):
+    c = setups[residue.CLEARING_NAME]
+    a = setups["Crystal Type A II"]
+    assert c.clearing and not a.clearing
+    assert c.residue_chance == pytest.approx(0.34 + 0.59)  # no chipset, no Laser Efficiency charge
+    assert c.residue_volume == 1 + 28
+    assert c.amount == pytest.approx(a.amount * 0.2 / 1.8)
+    assert c.cycle_time == a.cycle_time  # Laser Optimization still runs
+    assert c.crit_chance == pytest.approx(0.01 * 1.5)  # Mining Precision V only
+
+
 def test_no_chipset_and_no_boost_leave_the_base_residue():
     no_boost = residue._boost("no Boost")
     plain = model.CritSetup(chipset=False)
@@ -90,17 +101,18 @@ def test_strip_miner_i_matches_19_11(runs):
     assert abs(first.last_time - PERL_19_11["strip_miner_I"]["last_time"]) <= 50.04
 
 
-@pytest.mark.parametrize("name", ("Crystal Type A II", "Crystal Type B II"))
+@pytest.mark.parametrize("name", ("Crystal Type A II", "Crystal Type B II", residue.CLEARING_NAME))
 def test_residue_runs_match_expectation(setups, runs, name):
     s = setups[name]
     mined = [r.mined for r in runs[name]]
-    # each laser cycle removes amount x (1 + p) on average
-    expected = residue.M3_IN_ANOM / (1 + s.residue_chance)
+    # each laser cycle removes amount x (1 + p x residue volume) on average
+    expected = residue.M3_IN_ANOM / (1 + s.residue_chance * s.residue_volume)
     sem = statistics.stdev(mined) / len(mined) ** 0.5
     assert abs(statistics.mean(mined) - expected) < 4 * sem + 0.002 * expected
 
 
-@pytest.mark.parametrize("name", ("Strip Miner I", "ORE Strip Miner", "Crystal Type A II", "Crystal Type B II"))
+@pytest.mark.parametrize("name", ("Strip Miner I", "ORE Strip Miner", "Crystal Type A II", "Crystal Type B II",
+                                  residue.CLEARING_NAME))
 def test_crits_add_ore_without_depleting(setups, runs, name):
     s = setups[name]
     ratio = [r.crit_ore / r.mined for r in runs[name]]
@@ -118,8 +130,42 @@ def test_crystal_ranking(runs):
     mean_hold = {n: statistics.mean(r.hold for r in rs) for n, rs in runs.items()}
     assert (mean_time["Crystal Type B II"] < mean_time["Crystal Type A II"] < mean_time["ORE Strip Miner"]
             < mean_time["Strip Miner I"])
-    assert mean_hold["Crystal Type A II"] < mean_hold["ORE Strip Miner"]
     assert mean_hold["Crystal Type B II"] < mean_hold["Crystal Type A II"] < mean_hold["Strip Miner I"]
+    assert mean_hold["Crystal Type A II"] < mean_hold["ORE Strip Miner"]
+    # Type C empties the site fastest and keeps the least ore
+    assert mean_time[residue.CLEARING_NAME] < mean_time["Crystal Type B II"]
+    assert mean_hold[residue.CLEARING_NAME] < 0.1 * mean_hold["Crystal Type B II"]
+
+
+def test_type_c_is_slow_with_residue_reduction():
+    # with chipset and Laser Efficiency charge, Type C clears slower than Type B
+    boost = residue._boost()
+    from eve_mining_yield import gamedata as g
+    c = residue.make_setup("C", g.STRIP_MINER_II, g.CRYSTAL_C_II, boost)
+    b = residue.make_setup("B", g.STRIP_MINER_II, g.CRYSTAL_B_II, boost)
+    clear_rate = lambda s: s.rate * (1 + s.residue_chance * s.residue_volume)
+    assert clear_rate(c) < clear_rate(b)
+
+
+@pytest.mark.parametrize("crystal", ("A", "B"))
+@pytest.mark.parametrize("metric", ("last_time", "mining_hold"))
+def test_without_residue_reduction_matches_perl_19_11(crystal, metric):
+    # 19.11 had no residue reduction: switching it off must reproduce the 30 Perl runs
+    from eve_mining_yield import gamedata as g
+    boost, crits = residue.without_residue_reduction(residue._boost(), model.DEFAULT_CRITS)
+    s = residue.make_setup(crystal, g.STRIP_MINER_II, getattr(g, "CRYSTAL_%s_II" % crystal), boost, crits=crits)
+    ours = [residue.simulate_setup(s, random.Random(seed)) for seed in SEEDS]
+    ours = [r.last_time if metric == "last_time" else r.mined for r in ours]
+    perl = [run["Crystal_Type_%s_II" % crystal][metric] for run in PERL_19_11["random_runs"]]
+    se = (statistics.variance(ours) / len(ours) + statistics.variance(perl) / len(perl)) ** 0.5
+    # Perl counted cycles in 0.1 s steps (50.04 s -> 50.1 s), hence a small systematic allowance
+    assert abs(statistics.mean(ours) - statistics.mean(perl)) < 4 * se + 0.003 * statistics.mean(perl)
+
+
+def test_break_even_value():
+    mk = lambda t, hold: residue.Result(setup=None, mined=hold, last_time=t)
+    # clearing takes half the time and keeps 10 % of the ore: v = 0.5 / 0.9
+    assert residue.break_even_value(mk(50, 10), mk(100, 100)) == pytest.approx(0.5 / 0.9)
 
 
 def test_seeded_run_is_reproducible():

@@ -185,6 +185,11 @@ def efficiency_residue_factor(boost, skills):
     return 1 + g.LASER_EFFICIENCY_RESIDUE / 100 * burst_strength(boost, skills)
 
 
+def residue_volume(module, crystal=None):
+    """Residue volume as a multiple of the mined amount (the crystal adds to the module's value)."""
+    return module.residue_volume + (crystal.residue_volume_bonus if crystal else 0)
+
+
 def residue_chance(module, boost, skills=ALL_V, crystal=None, crits=DEFAULT_CRITS):
     """Residue probability per cycle (0..1).
 
