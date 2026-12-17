@@ -72,6 +72,26 @@ def drone_table(mining_type, yield_type, skills=model.ALL_V, ships=SHIPS):
     return _table(list(drones), rows)
 
 
+def _rigs(rigs):
+    return " + ".join("%dx%s" % (rigs.count(kind), kind) for kind in ("T2", "T1") if kind in rigs)
+
+
+def drone_fit_table(mining_type, skills=model.ALL_V, ships=SHIPS):
+    """Drone rigs per ship and how many drones of each type it can launch."""
+    drones = g.ORE_DRONES if mining_type == "ORE" else g.ICE_DRONES
+    rows, hulls = [], set()
+    for ship in ships:
+        fit = ship.ore_drones if mining_type == "ORE" else ship.ice_drones
+        if fit is None or ship.hull in hulls:  # core variants share the hull's fit
+            continue
+        hulls.add(ship.hull)
+        counts = [model.drone_count(ship, d) for d in drones.values()]
+        if not any(counts):
+            continue
+        rows.append((ship.hull, ["%-11s" % _rigs(fit.rigs)] + ["%4d" % n if n else BLANK for n in counts]))
+    return _table(["Drone Rigs"] + list(drones), rows)
+
+
 def render_all(skills=model.ALL_V, crits=model.DEFAULT_CRITS):
     parts = []
     for mining_type in ("ORE", "ICE"):
