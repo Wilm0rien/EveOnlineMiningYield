@@ -1,6 +1,6 @@
 # Update & Research Plan: EveOnlineMiningYield (19.11 → Dec 2026)
 
-Created 2026-12-15, updated 2026-12-17 with findings from Pyfa (section 2a). Status: **Phase 0 (Perl → Python) implemented and tested, not yet committed.** No game value has changed yet.
+Created 2026-12-15, updated 2026-12-17 with findings from Pyfa (section 2a). Status: **Phase 0 (Perl → Python) done and committed on branch `2026update`.** No game value has changed yet.
 
 ## 1. Where the project stands today
 
@@ -188,7 +188,7 @@ The tables code uses only the Python standard library. matplotlib is needed only
   - The graph looks like the original (red/green/blue, legend below).
   - `residue_graph.png` is **deliberately left unchanged**: its README text table came from a Perl random run, and it gets redrawn with the Catalyst values anyway.
 - **0.5 partly done:** README "Code" section rewritten.
-- **Still to do, waiting for approval:** commit, tag `perl-19.11-final`, delete the two `.pl` files.
+- **Committed** on branch `2026update` (`19d822b`, "phase0"). The local tag `perl-19.11-final` (annotated, on `c60ef33`) keeps the Perl scripts; it isn't pushed yet. The `.pl` files were removed in a separate commit, and the live Perl parity test now skips itself.
 - `pytest`: **11 passed**.
 
 ### Done when
